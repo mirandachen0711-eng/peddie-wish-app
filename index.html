@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Wish App — The Wish Board</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+
+      :root {
+        --page-bg: #dfe5ec;
+        --surface: #ffffff;
+        --surface-2: #f3f6f9;
+        --ink: #17242f;
+        --ink-soft: #54626e;
+        --ink-faint: #8593a0;
+        --line: #dde3e9;
+        --navy: #0e2c4c;
+        --navy-2: #123a63;
+        --gold: #c19a2e;
+        --gold-soft: #f7ecd2;
+        --green: #2e7d4f;
+        --green-soft: #e2f1e7;
+        --amber: #a86f0c;
+        --amber-soft: #fbf0d7;
+        --red: #b3402e;
+        --red-soft: #fbe9e4;
+        --blue-soft: #e4edf7;
+        --pink-soft: #fdeef3;
+        --shadow: 0 24px 60px rgba(10, 30, 55, .28);
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page-bg: #0a1119;
+          --surface: #16222e;
+          --surface-2: #1c2b3a;
+          --ink: #e9eff5;
+          --ink-soft: #a7b5c1;
+          --ink-faint: #71828f;
+          --line: #2a3a49;
+          --navy: #0a2138;
+          --navy-2: #103354;
+          --gold: #d9b45a;
+          --gold-soft: #3a301f;
+          --green: #6fce96;
+          --green-soft: #1d3527;
+          --amber: #e5b45e;
+          --amber-soft: #3a2f1a;
+          --red: #ef9a89;
+          --red-soft: #3d2620;
+          --blue-soft: #1d3249;
+          --pink-soft: #38222c;
+          --shadow: 0 24px 60px rgba(0, 0, 0, .55);
+          color-scheme: dark;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--page-bg);
+        color: var(--ink);
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+      }
+
+      .app {
+        width: 100%;
+        max-width: 430px;
+        height: 100dvh;
+        background: var(--surface);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        position: relative;
+      }
+      @media (min-width: 720px) {
+        body { align-items: center; padding: 28px 16px; }
+        .app {
+          height: min(900px, calc(100dvh - 56px));
+          border-radius: 30px;
+          box-shadow: var(--shadow);
+          border: 1px solid var(--line);
+        }
+      }
+
+      header {
+        background: linear-gradient(160deg, var(--navy-2), var(--navy) 62%);
+        color: #f2f6fb;
+        padding: 20px 20px 16px;
+        flex: none;
+      }
+      .title-row { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
+      h1 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 700;
+        font-size: 30px;
+        margin: 0;
+        letter-spacing: .01em;
+      }
+      .title-en { font-size: 11px; color: #b9c9da; letter-spacing: .14em; font-weight: 700; }
+      .byline { margin: 6px 0 0; font-size: 12px; color: #b9c9da; letter-spacing: .04em; }
+      .byline b { color: #fff; font-weight: 700; }
+      .byline .sep { color: var(--gold); margin: 0 5px; font-weight: 800; }
+      .slogan {
+        font-family: Georgia, "Times New Roman", serif; font-weight: 700;
+        font-size: 21px; color: #fff; margin: 12px 0 0; letter-spacing: .01em;
+      }
+      .slogan span { color: var(--gold); font-size: 14px; letter-spacing: .02em; margin-left: 6px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-weight: 700; }
+      .motto { margin-top: 8px; font-size: 13.5px; line-height: 1.55; color: #dbe6f2; }
+      .motto strong { color: #fff; font-weight: 800; }
+      .stats { display: flex; gap: 8px; margin-top: 14px; }
+      .stat {
+        flex: 1;
+        background: rgba(255,255,255,.08);
+        border: 1px solid rgba(255,255,255,.14);
+        border-radius: 12px;
+        padding: 8px 10px;
+        text-align: center;
+      }
+      .stat b { display: block; font-size: 19px; font-weight: 800; color: #fff; line-height: 1.15; }
+      .stat span { font-size: 11px; color: #b9c9da; }
+      .demo-note { margin: 10px 0 0; font-size: 11px; color: #93a9c0; letter-spacing: .02em; line-height: 1.5; }
+
+      main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+      .panel { display: none; padding: 16px 16px 96px; }
+      .panel.active { display: block; }
+      .panel h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 19px; font-weight: 700; margin: 2px 0 4px;
+      }
+      .panel .sub { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 14px; line-height: 1.55; }
+
+      .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+      .chip-btn {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink-soft);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 12.5px; font-weight: 700;
+        cursor: pointer; min-height: 36px;
+        font-family: inherit;
+      }
+      .chip-btn.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+      @media (prefers-color-scheme: dark) { .chip-btn.on { background: var(--gold); border-color: var(--gold); color: #231a04; } }
+
+      .wish {
+        display: flex; gap: 12px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px;
+        margin-bottom: 10px;
+      }
+      .wish-body { flex: 1; min-width: 0; }
+      .wish-title { font-size: 15px; font-weight: 700; line-height: 1.45; margin: 0 0 5px; }
+      .wish-meta { font-size: 11.5px; color: var(--ink-faint); margin: 0 0 8px; }
+      .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+      .tag {
+        font-size: 11px; font-weight: 700;
+        padding: 3px 9px; border-radius: 999px;
+        background: var(--surface-2); color: var(--ink-soft);
+      }
+      .tag.cat { background: var(--blue-soft); color: var(--navy-2); }
+      @media (prefers-color-scheme: dark) { .tag.cat { color: #a9c6e8; } }
+      .status { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+      .st-0 { background: var(--surface-2); color: var(--ink-soft); }
+      .st-1 { background: var(--amber-soft); color: var(--amber); }
+      .st-2 { background: var(--blue-soft); color: var(--navy-2); }
+      @media (prefers-color-scheme: dark) { .st-2 { color: #a9c6e8; } }
+      .st-3 { background: var(--gold-soft); color: var(--amber); }
+      .st-4 { background: var(--green-soft); color: var(--green); }
+      .st-x { background: var(--red-soft); color: var(--red); }
+
+      .vote {
+        flex: none; width: 56px;
+        display: flex; flex-direction: column; align-items: center; gap: 1px;
+        border: 1px solid var(--line);
+        background: var(--surface-2);
+        border-radius: 14px;
+        padding: 8px 0 6px;
+        cursor: pointer; font-family: inherit; color: var(--ink-soft);
+        min-height: 64px;
+      }
+      .vote svg { width: 18px; height: 18px; }
+      .vote b { font-size: 16px; line-height: 1.1; color: var(--ink); }
+      .vote small { font-size: 10px; }
+      .vote.voted { background: var(--navy); border-color: var(--navy); color: #cfdeee; }
+      .vote.voted b { color: #fff; }
+      @media (prefers-color-scheme: dark) { .vote.voted { background: var(--gold); border-color: var(--gold); color: #4a3a08; } .vote.voted b { color: #231a04; } }
+
+      .report {
+        background: var(--navy);
+        color: #eaf1f8;
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 14px;
+      }
+      .report h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800; color: #fff; }
+      .report p { margin: 0; font-size: 12.5px; line-height: 1.65; color: #c3d3e4; }
+      .report .gold { color: var(--gold); font-weight: 700; }
+
+      .track-card {
+        border: 1px solid var(--line); border-radius: 16px;
+        padding: 14px; margin-bottom: 10px; background: var(--surface);
+      }
+      .track-card h3 { margin: 0 0 10px; font-size: 14.5px; font-weight: 700; line-height: 1.45; }
+      .steps { display: flex; align-items: flex-start; margin: 4px 0 10px; }
+      .step { flex: 1; text-align: center; position: relative; }
+      .step::before {
+        content: ""; position: absolute; top: 7px; left: -50%; width: 100%; height: 2px;
+        background: var(--line);
+      }
+      .step:first-child::before { display: none; }
+      .step .dot {
+        width: 16px; height: 16px; border-radius: 50%;
+        border: 2px solid var(--line); background: var(--surface);
+        margin: 0 auto 4px; position: relative; z-index: 1;
+      }
+      .step.done .dot { background: var(--green); border-color: var(--green); }
+      .step.now .dot { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold-soft); }
+      .step.done::before { background: var(--green); }
+      .step span { font-size: 10px; color: var(--ink-faint); display: block; line-height: 1.3; }
+      .step.done span, .step.now span { color: var(--ink-soft); font-weight: 700; }
+      .update-note {
+        background: var(--surface-2); border-radius: 10px;
+        padding: 9px 11px; font-size: 12.5px; line-height: 1.6; color: var(--ink-soft);
+      }
+      .update-note b { color: var(--ink); }
+      .update-note.blocked { background: var(--red-soft); color: var(--ink-soft); }
+
+      .alert {
+        display: flex; gap: 10px;
+        background: var(--red-soft);
+        border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;
+        font-size: 13px; line-height: 1.6;
+      }
+      .alert b { color: var(--red); }
+      .cal-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; gap: 8px; }
+      .cal-head b { font-size: 15px; }
+      .cal-head span { font-size: 11.5px; color: var(--ink-faint); }
+      .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+      .cal .dow { text-align: center; font-size: 10px; color: var(--ink-faint); font-weight: 700; padding: 4px 0; letter-spacing: .04em; }
+      .day {
+        aspect-ratio: 1; border-radius: 10px; border: 1px solid transparent;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        font-size: 13px; font-weight: 500; cursor: pointer; background: var(--surface);
+        font-family: inherit; color: var(--ink); padding: 0; min-height: 40px;
+      }
+      .day.empty { background: transparent; cursor: default; }
+      .day.today { border-color: var(--gold); font-weight: 800; }
+      .day.sel { background: var(--navy); color: #fff; }
+      .day .dots { display: flex; gap: 3px; height: 5px; }
+      .day .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--navy-2); display: block; }
+      .day.sel .dots i { background: var(--gold); }
+      .day.heavy .dots i { background: var(--red); }
+      .day.sel.heavy .dots i { background: #ffb4a3; }
+      .day-detail { margin-top: 14px; }
+      .day-detail h3 { font-size: 14px; margin: 0 0 8px; }
+      .exam {
+        display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+        font-size: 13.5px;
+      }
+      .exam small { display: block; color: var(--ink-faint); font-size: 11.5px; margin-top: 2px; }
+      .exam .kind { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--amber-soft); color: var(--amber); flex: none; }
+      .exam .kind.event { background: var(--green-soft); color: var(--green); }
+      .none-note { font-size: 13px; color: var(--ink-faint); padding: 8px 2px; }
+
+      .poll-card, .qa-card, .person {
+        border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 12px;
+        background: var(--surface);
+      }
+      .poll-card h3 { margin: 0 0 4px; font-size: 15px; font-weight: 800; }
+      .poll-card .deadline { font-size: 11.5px; color: var(--ink-faint); margin: 0 0 12px; }
+      .opt {
+        width: 100%; text-align: left; position: relative; overflow: hidden;
+        border: 1px solid var(--line); background: var(--surface);
+        border-radius: 12px; padding: 11px 12px; margin-bottom: 8px;
+        cursor: pointer; font-family: inherit; color: var(--ink); min-height: 48px;
+      }
+      .opt .bar {
+        position: absolute; inset: 0 auto 0 0; width: 0%;
+        background: var(--blue-soft); transition: width .5s ease; z-index: 0;
+      }
+      .opt.picked { border-color: var(--navy); }
+      .opt.picked .bar { background: var(--gold-soft); }
+      .opt .row { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; gap: 8px; }
+      .opt .row span:last-child { font-size: 12.5px; color: var(--ink-soft); font-weight: 700; white-space: nowrap; }
+      .result-line { font-size: 12.5px; color: var(--ink-soft); line-height: 1.6; margin: 4px 0 0; }
+      .result-line b { color: var(--ink); }
+
+      /* Ice Cream Bar */
+      .wish-banner {
+        background: var(--pink-soft);
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-size: 12.5px; line-height: 1.6; color: var(--ink-soft);
+        margin-bottom: 12px;
+      }
+      .wish-banner b { color: var(--ink); }
+      .wish-banner .wb-tag {
+        display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; margin-bottom: 6px; color: var(--ink);
+      }
+      .spot {
+        display: flex; gap: 12px; align-items: flex-start;
+        border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px;
+        background: var(--surface-2);
+      }
+      .spot-icon {
+        width: 38px; height: 38px; border-radius: 10px; flex: none;
+        background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px;
+      }
+      .spot b { font-size: 13.5px; display: block; }
+      .spot small { font-size: 11.5px; color: var(--ink-soft); line-height: 1.55; display: block; margin-top: 2px; }
+      .day-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+      .day-pills span {
+        font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+        background: var(--surface); border: 1px solid var(--line); color: var(--ink-soft);
+      }
+      .day-pills span.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+      @media (prefers-color-scheme: dark) { .day-pills span.on { background: var(--gold); border-color: var(--gold); color: #231a04; } }
+
+      .person { display: flex; gap: 12px; align-items: center; padding: 12px 14px; }
+      .avatar {
+        width: 44px; height: 44px; border-radius: 50%; flex: none;
+        background: var(--navy); color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: 16px; font-family: Georgia, serif;
+      }
+      .person b { font-size: 14px; display: block; }
+      .person small { font-size: 11.5px; color: var(--ink-faint); line-height: 1.5; display: block; margin-top: 1px; }
+      .qa-card h3 { margin: 0 0 6px; font-size: 14.5px; line-height: 1.5; font-weight: 700; }
+      .qa-card .who { font-size: 11.5px; color: var(--ink-faint); margin-bottom: 8px; }
+      .answer { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.65; color: var(--ink-soft); }
+      .answer b { color: var(--ink); }
+      .ask-row { display: flex; gap: 8px; margin-bottom: 14px; }
+      .ask-row input {
+        flex: 1; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+        font-size: 14px; font-family: inherit; background: var(--surface); color: var(--ink); min-height: 44px; min-width: 0;
+      }
+      .btn {
+        border: none; border-radius: 12px; padding: 10px 18px;
+        background: var(--navy); color: #fff; font-size: 14px; font-weight: 700;
+        cursor: pointer; font-family: inherit; min-height: 44px;
+      }
+      @media (prefers-color-scheme: dark) { .btn { background: var(--gold); color: #231a04; } }
+      .section-label { font-size: 12px; font-weight: 800; letter-spacing: .1em; color: var(--ink-faint); margin: 18px 0 10px; text-transform: uppercase; }
+
+      /* Connect */
+      .optin-note {
+        background: var(--green-soft); border-radius: 12px; padding: 11px 13px;
+        font-size: 12.5px; line-height: 1.65; color: var(--ink-soft); margin-bottom: 14px;
+      }
+      .optin-note b { color: var(--ink); }
+      .search-row { margin-bottom: 10px; }
+      .search-row input {
+        width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+        font-size: 14px; font-family: inherit; background: var(--surface); color: var(--ink); min-height: 44px;
+      }
+      .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+      .filter-row .flabel { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--ink-faint); text-transform: uppercase; margin-right: 2px; }
+      .fchip {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft);
+        border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700;
+        cursor: pointer; font-family: inherit; min-height: 32px;
+      }
+      .fchip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+      @media (prefers-color-scheme: dark) { .fchip.on { background: var(--gold); border-color: var(--gold); color: #231a04; } }
+      .ccard {
+        border: 1px solid var(--line); border-radius: 16px; padding: 13px 14px; margin-bottom: 10px;
+        background: var(--surface);
+      }
+      .dir-top { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+      .dir-top b { font-size: 14.5px; display: block; }
+      .dir-top small { font-size: 11.5px; color: var(--ink-faint); display: block; margin-top: 1px; line-height: 1.5; }
+      .sayhi {
+        width: 100%; margin-top: 11px;
+        border: 1px solid var(--navy); background: var(--surface); color: var(--navy);
+        border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+        font-family: inherit; min-height: 38px;
+      }
+      @media (prefers-color-scheme: dark) { .sayhi { border-color: var(--gold); color: var(--gold); } }
+      .sayhi.sent { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+      .conflict, .fits {
+        display: flex; gap: 8px; border-radius: 10px;
+        padding: 9px 11px; font-size: 12.5px; line-height: 1.6; color: var(--ink-soft); margin-top: 2px;
+      }
+      .conflict { background: var(--amber-soft); }
+      .conflict b { color: var(--amber); }
+      .fits { background: var(--green-soft); }
+      .fits b { color: var(--green); }
+      .mini-form { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+      .mini-form input {
+        flex: 1 1 130px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+        font-size: 13.5px; font-family: inherit; background: var(--surface); color: var(--ink); min-height: 44px; min-width: 0;
+      }
+      .mini-form .btn { flex: none; }
+
+      .actionbar {
+        flex: none; display: none;
+        padding: 10px 16px;
+        border-top: 1px solid var(--line);
+        background: var(--surface);
+      }
+      .actionbar.show { display: block; }
+      .fab {
+        width: 100%;
+        background: var(--gold); color: #241a02; border: none;
+        border-radius: 14px; padding: 13px 20px;
+        font-size: 14.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+        min-height: 48px;
+      }
+      .scrim {
+        position: absolute; inset: 0; background: rgba(8, 18, 30, .5); z-index: 40;
+        display: none;
+      }
+      .scrim.show { display: block; }
+      .sheet {
+        position: absolute; left: 0; right: 0; bottom: 0; z-index: 50;
+        background: var(--surface); border-radius: 22px 22px 0 0;
+        padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
+        transform: translateY(105%); transition: transform .3s ease;
+        max-height: 86%; overflow-y: auto;
+      }
+      .sheet.show { transform: translateY(0); }
+      .sheet h3 { margin: 0 0 4px; font-family: Georgia, serif; font-size: 18px; font-weight: 700; }
+      .sheet p { margin: 0 0 14px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+      .sheet label { display: block; font-size: 12px; font-weight: 700; margin: 12px 0 6px; }
+      .sheet input, .sheet select, .sheet textarea {
+        width: 100%; border: 1px solid var(--line); border-radius: 12px;
+        padding: 11px 12px; font-size: 14px; font-family: inherit;
+        background: var(--surface); color: var(--ink);
+      }
+      .sheet textarea { min-height: 74px; resize: vertical; }
+      .sheet .btn { width: 100%; margin-top: 16px; }
+      .sheet .cancel {
+        width: 100%; margin-top: 8px; background: none; border: none; color: var(--ink-soft);
+        font-size: 13.5px; cursor: pointer; font-family: inherit; min-height: 40px;
+      }
+
+      nav {
+        flex: none; display: flex;
+        border-top: 1px solid var(--line);
+        background: var(--surface);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      nav button {
+        flex: 1; background: none; border: none; cursor: pointer; font-family: inherit;
+        display: flex; flex-direction: column; align-items: center; gap: 3px;
+        padding: 9px 0 8px; color: var(--ink-faint); font-size: 11px; font-weight: 700;
+        min-height: 58px;
+      }
+      nav button svg { width: 22px; height: 22px; }
+      nav button.on { color: var(--navy); }
+      @media (prefers-color-scheme: dark) { nav button.on { color: var(--gold); } }
+
+      .toast {
+        position: absolute; left: 50%; bottom: 150px; transform: translate(-50%, 16px);
+        background: var(--ink); color: var(--surface);
+        padding: 11px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+        opacity: 0; pointer-events: none; transition: all .3s ease; z-index: 60;
+        white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .opt .bar, .sheet, .toast { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header>
+        <div class="title-row">
+          <h1>Wish Board</h1>
+          <span class="title-en">THE WISH BOARD</span>
+        </div>
+        <p class="byline"><b>PEDDIE SCHOOL</b><span class="sep">·</span>Created by <b>Miranda Chen</b></p>
+        <p class="slogan">Your Wish, Made Real.<span>Wish it. Vote it. Watch it happen.</span></p>
+        <p class="motto">
+          <strong>You decide. We execute. Everyone sees.</strong> Wishes are ranked by votes. Each month the student council takes the top wish to FSS and Dining Services — and every wish keeps a public status you can check.
+        </p>
+        <div class="stats">
+          <div class="stat"><b id="statTotal">–</b><span>Total Wishes</span></div>
+          <div class="stat"><b id="statDoing">–</b><span>In Progress</span></div>
+          <div class="stat"><b id="statDone">–</b><span>Completed</span></div>
+        </div>
+        <p class="demo-note">Demo preview · Sample data shown below · Full version launches end of January — wish collection is open now</p>
+      </header>
+
+      <main id="main">
+        <!-- Wishes -->
+        <section class="panel active" id="panel-wishes">
+          <h2>This Week's Wish Board</h2>
+          <p class="sub">Votes set the priority — the top-voted wish is formally raised at this month's Student Council and Faculty Student Senate (FSS) meetings.<br /><strong style="color:var(--gold); letter-spacing:.02em;">Wish it. Vote it. Watch it happen.</strong></p>
+          <div class="toolbar">
+            <button class="chip-btn on" id="sortVotes" type="button">Top Voted</button>
+            <button class="chip-btn" id="sortNew" type="button">Newest</button>
+          </div>
+          <div id="wishList"></div>
+        </section>
+
+        <!-- Tracker -->
+        <section class="panel" id="panel-track">
+          <h2>Progress Tracker</h2>
+          <p class="sub">See where every wish stands — anyone can check, anytime. If something can't be done, it's labeled “Can't do — here's why,” so no wish quietly disappears.</p>
+          <div class="report">
+            <h3>Execution Report · Issue #1</h3>
+            <p>This month we received <span class="gold">10 new wishes</span>. The top wish — “No assessment clashes” — is Agenda Item #1 for FSS. The dining menu vote and the Ice Cream Bar expansion are both in pilot. Next report: before the end of term.</p>
+          </div>
+          <div id="trackList"></div>
+        </section>
+
+        <!-- Calendar -->
+        <section class="panel" id="panel-cal">
+          <h2>Assessment Calendar</h2>
+          <p class="sub">Every assessment for the grade on one map. Clash days are flagged in red and automatically become evidence for FSS.</p>
+          <div class="alert">
+            <div><b>Wednesday, Dec 9 has 3 assessments on the same day.</b> This is exactly what the #1 wish aims to fix — it's included in this month's FSS submission.</div>
+          </div>
+          <div class="cal-head"><b>December 2026</b><span>Tap any day to see details</span></div>
+          <div class="cal" id="calGrid"></div>
+          <div class="day-detail" id="dayDetail"></div>
+        </section>
+
+        <!-- Dining -->
+        <section class="panel" id="panel-dining">
+          <h2>Dining</h2>
+          <p class="sub">Vote once a week for next week's featured entrée. Results go straight to Dining Services and are posted on the Tracker page.</p>
+
+          <div class="poll-card">
+            <h3>Next Friday Dinner · Featured Entrée Vote</h3>
+            <p class="deadline">Closes Wed 8:00 PM · One vote per person — you can change it</p>
+            <div id="pollOpts"></div>
+            <p class="result-line" id="pollTotal"></p>
+          </div>
+
+          <div class="poll-card">
+            <h3>Last Week's Result</h3>
+            <p class="result-line">Winner: <b>Teriyaki Chicken Rice</b> (214 votes, 38%) — confirmed on this Friday's menu, with a small portion also served at The Grille.</p>
+          </div>
+
+          <div class="poll-card" id="iceCreamCard">
+            <h3>🍦 Ice Cream Bar</h3>
+            <p class="deadline">Now serving · Expanded schedule in pilot through the end of term</p>
+            <div class="wish-banner">
+              <span class="wb-tag">Wish in Action</span><br />
+              <b>“More ice cream bar days”</b> — 147 votes, one of this term's top dining wishes. You decided it, we took it to Dining Services, and the expanded schedule below is the result. Track it anytime on the Tracker page.
+            </div>
+
+            <div class="spot">
+              <div class="spot-icon" aria-hidden="true">🍦</div>
+              <div style="flex:1; min-width:0;">
+                <b>Dining Hall — Dessert Station</b>
+                <small>Lunch &amp; dinner · Self-serve bar with rotating toppings, sprinkles, and sauces. Dairy-free sorbet always available.</small>
+                <div class="day-pills" aria-label="Dining Hall serving days">
+                  <span>Mon</span><span class="on">Tue</span><span>Wed</span><span class="on">Thu</span><span>Fri</span><span class="on">Sat</span><span>Sun</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="spot">
+              <div class="spot-icon" aria-hidden="true">🍨</div>
+              <div style="flex:1; min-width:0;">
+                <b>The Grille — Evening Study Break</b>
+                <small>7:30–9:30 PM · Scoops and sundae cups during evening study hall. Perfect for a break between homework blocks.</small>
+                <div class="day-pills" aria-label="The Grille serving days">
+                  <span>Mon</span><span>Tue</span><span class="on">Wed</span><span>Thu</span><span class="on">Fri</span><span>Sat</span><span>Sun</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="result-line" style="margin-top:10px;">Want a third location or a Sunday brunch bar? Vote below — the winner goes to Dining Services next week.</p>
+          </div>
+
+          <div class="poll-card">
+            <h3>Vote: Next Ice Cream Flavor</h3>
+            <p class="deadline">Closes Sun 9:00 PM · Winning flavor is featured the following week at both locations</p>
+            <div id="flavorOpts"></div>
+            <p class="result-line" id="flavorTotal"></p>
+          </div>
+
+          <div class="poll-card">
+            <h3>Vote: Add a Third Serving Spot?</h3>
+            <p class="deadline">Closes Sun 9:00 PM · Top choice will be proposed as a 2-week pilot</p>
+            <div id="spotOpts"></div>
+            <p class="result-line" id="spotTotal"></p>
+          </div>
+        </section>
+
+        <!-- Q&A -->
+        <section class="panel" id="panel-qa">
+          <h2>Q&amp;A &amp; Directory</h2>
+          <p class="sub">Opt-in student directory — contact by school email or Google Chat only. Upperclass Q&amp;A: every question gets an answer within 48 hours.</p>
+          <div class="ask-row">
+            <input id="askInput" type="text" placeholder="Ask an upperclass student, e.g. How should I plan my courses?" aria-label="Type your question" />
+            <button class="btn" id="askBtn" type="button">Ask</button>
+          </div>
+          <div id="qaList"></div>
+          <div class="section-label">Q&amp;A Volunteers · Find by Club</div>
+          <div id="peopleList"></div>
+        </section>
+
+        <!-- Connect -->
+        <section class="panel" id="panel-connect">
+          <h2>Connect</h2>
+          <p class="sub">Meet people beyond your own circle — an opt-in student directory, club matching, ride shares for breaks, and study buddies.</p>
+          <div class="optin-note"><b>Opt-in only:</b> You're listed only if you opt in. Contact happens through <b>school email or Google Chat</b> — no private phone numbers are ever shown. <b>Demo profiles:</b> the students below are fictional sample entries so you can see how it works.</div>
+
+          <div class="section-label" style="margin-top:2px;">Student Directory</div>
+          <div class="search-row">
+            <input id="dirSearch" type="text" placeholder="Search name, club, or interest…" aria-label="Search the directory" />
+          </div>
+          <div class="filter-row" id="dirGradeRow"></div>
+          <div class="filter-row" id="dirInterestRow"></div>
+          <div id="dirList"></div>
+
+          <div class="section-label">Club Match</div>
+          <p class="sub" style="margin-bottom:10px;">Pick your interests — we suggest clubs and check them against your current commitments: <b>Honors Physics lab (Tue 3:30–5:00 PM)</b> and <b>Choir rehearsal (Wed 7:00–8:00 PM)</b>.</p>
+          <div class="filter-row" id="clubChips"></div>
+          <div id="clubList"></div>
+
+          <div class="section-label">Travel Buddy Board</div>
+          <p class="sub" style="margin-bottom:10px;">Heading home or out for a break? Find students on the same route and split the ride.</p>
+          <div class="mini-form">
+            <input id="tripRoute" type="text" placeholder="Route, e.g. Campus → EWR" aria-label="Trip route" />
+            <input id="tripWhen" type="text" placeholder="When, e.g. Sat, Jan 30 · 9 AM" aria-label="Trip time" />
+            <button class="btn" id="tripPost" type="button">Post</button>
+          </div>
+          <div id="tripList"></div>
+
+          <div class="section-label">Study Buddy Finder</div>
+          <p class="sub" style="margin-bottom:10px;">Pick a subject — find a student who's strong in it and open to studying together.</p>
+          <div class="filter-row" id="buddyChips"></div>
+          <div id="buddyList"></div>
+        </section>
+      </main>
+
+      <div class="actionbar" id="fabBar">
+        <button class="fab" id="fab" type="button">+ Write My Wish</button>
+      </div>
+
+      <div class="scrim" id="scrim"></div>
+      <div class="sheet" id="sheet" role="dialog" aria-label="Submit a wish">
+        <h3>Write Your Wish</h3>
+        <p>Wish it. Vote it. Watch it happen. Your wish appears on the board right away, starting at “Received” — and stays trackable from there.</p>
+        <label for="fTitle">Wish Title</label>
+        <input id="fTitle" type="text" placeholder="e.g. Keep the study room open until 10:00 PM" />
+        <label for="fCat">Category</label>
+        <select id="fCat">
+          <option>Homework &amp; Exams</option>
+          <option>Dining</option>
+          <option>Dorm Life</option>
+          <option>Activities &amp; Clubs</option>
+          <option>Campus Facilities</option>
+          <option>Other</option>
+        </select>
+        <label for="fDetail">Details (optional)</label>
+        <textarea id="fDetail" placeholder="Why does this matter? How many people does it affect?"></textarea>
+        <button class="btn" id="submitWish" type="button">Submit Wish</button>
+        <button class="cancel" id="cancelWish" type="button">Cancel</button>
+      </div>
+
+      <div class="toast" id="toast"></div>
+
+      <nav id="tabbar">
+        <button type="button" data-tab="wishes" class="on">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7.5-4.6-9.7-9C.9 8.9 2.6 5 6.1 5c2 0 3.4 1.1 4.2 2.4h3.4C14.5 6.1 15.9 5 17.9 5c3.5 0 5.2 3.9 3.8 7-2.2 4.4-9.7 9-9.7 9z" transform="scale(0.92) translate(1,0)"/><path d="M4 5h16M4 10h10"/></svg>
+          Wishes
+        </button>
+        <button type="button" data-tab="track">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5"/><path d="M4 15c3-2 5 2 8 0s5 2 8 0V6c-3 2-5-2-8 0S7 8 4 6"/></svg>
+          Tracker
+        </button>
+        <button type="button" data-tab="cal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          Calendar
+        </button>
+        <button type="button" data-tab="dining">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v7a2 2 0 0 0 2 2v9M6 3v4M10 3v4a2 2 0 0 1-2 2M17 3c-1.7 1-2.5 3-2.5 5.5 0 2 .8 3.5 2.5 3.5v9M17 3v18"/></svg>
+          Dining
+        </button>
+        <button type="button" data-tab="qa">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>
+          Q&amp;A
+        </button>
+        <button type="button" data-tab="connect">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.6 15.1c2.3.2 4.1 1.8 4.7 4.2"/></svg>
+          Connect
+        </button>
+      </nav>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var STATUSES = ["Received", "In Discussion", "Submitted", "In Pilot", "Done"];
+        var wishes = [
+          { id: 1, title: "Cap major assessments at 2 per day, announced at least 7 days ahead", cat: "Homework & Exams", by: "Grade 9 · Anonymous", date: "Dec 2", votes: 186, step: 2,
+            note: "<b>Dec 5 update:</b> Compiled this term's clash data for the whole grade — including the Dec 9 triple-header — and submitted it as Agenda Item #1 to FSS for discussion at the next meeting." },
+          { id: 2, title: "No regular homework the night before a major assessment", cat: "Homework & Exams", by: "Grade 9 · Anonymous", date: "Dec 2", votes: 164, step: 2,
+            note: "<b>Dec 5 update:</b> Combined with the “No assessment clashes” wish into a single proposal, now submitted to FSS." },
+          { id: 3, title: "Let students vote on one Dining Hall entrée each week", cat: "Dining", by: "Grade 9 · Boarder", date: "Nov 28", votes: 152, step: 3,
+            note: "<b>Dec 4 update:</b> Dining Services agreed to a 4-week pilot. The first vote is live on the Dining page — 61% participation in week one." },
+          { id: 10, title: "More Ice Cream Bar days at lunch and dinner", cat: "Dining", by: "Grade 9 · Boarder", date: "Nov 27", votes: 147, step: 3,
+            note: "<b>Dec 4 update:</b> In pilot — Dining Hall now serves Tue / Thu / Sat and The Grille serves Wed / Fri evenings. See the Ice Cream Bar section on the Dining page for the full schedule and flavor vote." },
+          { id: 4, title: "One No Homework Night every month", cat: "Homework & Exams", by: "Grade 9 · Anonymous", date: "Nov 25", votes: 141, step: 1,
+            note: "<b>Dec 3 update:</b> In discussion with Student Council. Early plan is to tie it to major event days — we're mapping this term's event calendar now." },
+          { id: 5, title: "Create an upperclass Q&A board for courses and clubs", cat: "Activities & Clubs", by: "Grade 9 · Day Student", date: "Nov 24", votes: 118, step: 4,
+            note: "<b>Dec 1 update:</b> Live — see the Q&A page. The first 20 upperclass volunteers have signed up." },
+          { id: 6, title: "Keep hot food at The Grille during evening study hall", cat: "Dining", by: "Grade 9 · Anonymous", date: "Nov 20", votes: 109, step: 3,
+            note: "<b>Nov 28 update:</b> In pilot for two weeks during study hall. Dining Services will decide on keeping it based on sales." },
+          { id: 7, title: "Extend library weekend hours to 10:00 PM", cat: "Campus Facilities", by: "Grade 9 · Anonymous", date: "Nov 18", votes: 96, step: 1,
+            note: "<b>Nov 30 update:</b> Usage data and student demand numbers sent to the library. Waiting on a staffing reply." },
+          { id: 8, title: "Add two more dryers to the dorm laundry rooms", cat: "Dorm Life", by: "Grade 9 · Boarder", date: "Nov 15", votes: 88, step: -1,
+            note: "<b>Can't do — here's why:</b> The dorm buildings don't have enough electrical capacity, and this year's budget is already locked. Facilities reply: it's on next summer's renovation list, and this status will automatically move to “In Discussion” when that work is scheduled.", blocked: true },
+          { id: 9, title: "Show all assessments on the calendar ahead of exam week", cat: "Homework & Exams", by: "Grade 9 · Anonymous", date: "Nov 12", votes: 83, step: 4,
+            note: "<b>Nov 26 update:</b> Live — see the Calendar page. Data comes from each course syllabus and is refreshed every Monday." }
+        ];
+        var myVotes = {};
+        var sortMode = "votes";
+
+        var dining = [
+          { name: "Tomato Braised Beef over Rice", votes: 168 },
+          { name: "Black Pepper Chicken Pasta", votes: 141 },
+          { name: "Japanese Curry Pork Cutlet Rice", votes: 127 },
+          { name: "Vegetarian Mapo Tofu Set", votes: 74 }
+        ];
+        var myDish = -1;
+
+        var flavors = [
+          { name: "Cookies & Cream", votes: 154 },
+          { name: "Mint Chocolate Chip", votes: 132 },
+          { name: "Mango Sorbet", votes: 118 },
+          { name: "Matcha", votes: 89 }
+        ];
+        var myFlavor = -1;
+
+        var spots = [
+          { name: "Library Café — Sunday Brunch Bar", votes: 121 },
+          { name: "Dorm Commons — Friday Night Scoops", votes: 104 },
+          { name: "No third spot — add more toppings instead", votes: 67 }
+        ];
+        var mySpot = -1;
+
+        var exams = {
+          4:  [{ t: "English · Unit Quiz", s: "English · 9:00 AM", k: "Quiz" }],
+          8:  [{ t: "English · Essay Deadline", s: "English · Due 11:59 PM", k: "Deadline" }],
+          9:  [{ t: "Math · Unit Test", s: "Honors Pre-Calculus · Morning", k: "Major" },
+               { t: "Spanish · Biography Presentation", s: "Spanish II · Due 4:00 PM", k: "Presentation" },
+               { t: "History · Unit Test", s: "History · Afternoon", k: "Major" }],
+          10: [{ t: "Class Rep Speeches & Voting", s: "DMX · Ding Hall · Voting until 10:00 PM", k: "Event", ev: true }],
+          11: [{ t: "Physics · Lab Report Due", s: "Honors Physics · Submit in lab", k: "Deadline" }],
+          14: [{ t: "Chemistry · Unit Quiz", s: "Chemistry · Morning", k: "Quiz" }],
+          16: [{ t: "Math · Project Presentation", s: "Honors Pre-Calculus", k: "Presentation" }],
+          18: [{ t: "Final Review Week Begins", s: "Whole School · No regular classes", k: "Event", ev: true }]
+        };
+        var selDay = 9;
+
+        var qas = [
+          { q: "For Grade 9 clubs, is it better to join a lot or focus on a few?", who: "Grade 9 · Anonymous", a: "<b>Reply from a Grade 11 student:</b> Start broad, then focus. Try 3–4 in the fall, keep 2 you can stick with through winter — consistency matters far more than quantity." },
+          { q: "How do you plan review when assessments clash in the same week?", who: "Grade 9 · Anonymous", a: "<b>Reply from a Grade 12 student:</b> Rank by grade weight × how shaky you feel. Tackle the shakiest one first; the night before, review your error log only — no brand-new problem sets." },
+          { q: "Can Grade 9 students submit to the school newspaper?", who: "Grade 9 · Anonymous", a: "<b>Reply from a newspaper editor:</b> Yes. Start with a short campus piece under 600 words to the editors' inbox. If it runs, we'll pair you with an editor for a longer story." }
+        ];
+
+        var people = [
+          { init: "S", name: "Sophia · Grade 11", tags: "Math Club · Debate Team", note: "Ask about: competition pacing, course load" },
+          { init: "J", name: "James · Grade 12", tags: "School Newspaper · Theater", note: "Ask about: writing submissions, play rehearsals" },
+          { init: "A", name: "Ava · Grade 11", tags: "Women in STEM · Robotics Team", note: "Ask about: research projects, lab resources" },
+          { init: "L", name: "Leo · Grade 10", tags: "Golf Team · Student Council", note: "Ask about: balancing sports and schoolwork" }
+        ];
+
+        var $ = function (id) { return document.getElementById(id); };
+        function esc(s) {
+          return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        }
+        var toastTimer = null;
+        function toast(msg) {
+          var t = $("toast");
+          t.textContent = msg;
+          t.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2400);
+        }
+
+        function statusPill(w) {
+          if (w.step === -1) return '<span class="status st-x">Can\'t Do · See Why</span>';
+          return '<span class="status st-' + w.step + '">' + STATUSES[w.step] + "</span>";
+        }
+
+        function renderWishes() {
+          var list = wishes.slice();
+          if (sortMode === "votes") list.sort(function (a, b) { return b.votes - a.votes; });
+          else list.sort(function (a, b) { return b.id - a.id; });
+          $("wishList").innerHTML = list.map(function (w) {
+            var voted = myVotes[w.id];
+            return '<article class="wish">' +
+              '<div class="wish-body">' +
+                '<p class="wish-title">' + esc(w.title) + "</p>" +
+                '<p class="wish-meta">' + esc(w.by) + " · " + esc(w.date) + "</p>" +
+                '<div class="tags"><span class="tag cat">' + esc(w.cat) + "</span>" + statusPill(w) + "</div>" +
+              "</div>" +
+              '<button type="button" class="vote' + (voted ? " voted" : "") + '" data-vote="' + w.id + '" aria-pressed="' + !!voted + '" aria-label="Vote for this wish">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>' +
+                "<b>" + w.votes + "</b><small>" + (voted ? "Voted" : "Vote") + "</small>" +
+              "</button>" +
+            "</article>";
+          }).join("");
+          var btns = document.querySelectorAll("[data-vote]");
+          for (var i = 0; i < btns.length; i++) {
+            btns[i].addEventListener("click", function () {
+              var id = +this.getAttribute("data-vote");
+              var w = wishes.filter(function (x) { return x.id === id; })[0];
+              if (myVotes[id]) { myVotes[id] = false; w.votes--; }
+              else { myVotes[id] = true; w.votes++; toast("Vote counted — votes decide the order we take to FSS"); }
+              renderWishes(); renderStats();
+            });
+          }
+          renderStats();
+        }
+        function renderStats() {
+          $("statTotal").textContent = 120 + wishes.length;
+          $("statDoing").textContent = wishes.filter(function (w) { return w.step >= 0 && w.step < 4; }).length + 3;
+          $("statDone").textContent = wishes.filter(function (w) { return w.step === 4; }).length + 4;
+        }
+        $("sortVotes").addEventListener("click", function () {
+          sortMode = "votes"; this.classList.add("on"); $("sortNew").classList.remove("on"); renderWishes();
+        });
+        $("sortNew").addEventListener("click", function () {
+          sortMode = "new"; this.classList.add("on"); $("sortVotes").classList.remove("on"); renderWishes();
+        });
+
+        function renderTrack() {
+          $("trackList").innerHTML = wishes.slice().sort(function (a, b) { return b.votes - a.votes; }).map(function (w) {
+            var stepsHtml;
+            if (w.step === -1) {
+              stepsHtml = '<div class="steps">' + STATUSES.map(function (s, i) {
+                return '<div class="step' + (i === 0 ? " done" : "") + '"><div class="dot"></div><span>' + s + "</span></div>";
+              }).join("") + "</div>";
+            } else {
+              stepsHtml = '<div class="steps">' + STATUSES.map(function (s, i) {
+                var cls = i < w.step ? "done" : (i === w.step ? (w.step === 4 ? "done" : "now") : "");
+                return '<div class="step ' + cls + '"><div class="dot"></div><span>' + s + "</span></div>";
+              }).join("") + "</div>";
+            }
+            return '<article class="track-card"><h3>' + esc(w.title) + "</h3>" + stepsHtml +
+              '<div class="update-note' + (w.blocked ? " blocked" : "") + '">' + w.note + "</div></article>";
+          }).join("");
+        }
+
+        function renderCal() {
+          var dows = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+          var html = dows.map(function (d) { return '<div class="dow">' + d + "</div>"; }).join("");
+          for (var b = 0; b < 2; b++) html += '<div class="day empty"></div>';
+          for (var d = 1; d <= 31; d++) {
+            var items = exams[d] || [];
+            var dots = items.map(function () { return "<i></i>"; }).join("");
+            var cls = "day" + (d === 7 ? " today" : "") + (d === selDay ? " sel" : "") + (items.length >= 3 ? " heavy" : "");
+            html += '<button type="button" class="' + cls + '" data-day="' + d + '" aria-label="December ' + d + '">' + d + '<span class="dots">' + dots + "</span></button>";
+          }
+          $("calGrid").innerHTML = html;
+          var days = document.querySelectorAll("[data-day]");
+          for (var i = 0; i < days.length; i++) {
+            days[i].addEventListener("click", function () {
+              selDay = +this.getAttribute("data-day");
+              renderCal();
+            });
+          }
+          renderDayDetail();
+        }
+        function renderDayDetail() {
+          var items = exams[selDay] || [];
+          var dowNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+          var dow = dowNames[(selDay + 1) % 7];
+          var head = "<h3>Dec " + selDay + " · " + dow + (items.length >= 3 ? " · ⚠ Assessment clash" : "") + "</h3>";
+          if (!items.length) {
+            $("dayDetail").innerHTML = head + '<p class="none-note">No assessments posted for this day yet.</p>';
+            return;
+          }
+          $("dayDetail").innerHTML = head + items.map(function (e) {
+            return '<div class="exam"><div>' + esc(e.t) + "<small>" + esc(e.s) + "</small></div>" +
+              '<span class="kind' + (e.ev ? " event" : "") + '">' + esc(e.k) + "</span></div>";
+          }).join("");
+        }
+
+        function makePoll(opts, myPick, containerId, totalId, dataAttr, totalTextFn) {
+          var total = opts.reduce(function (s, o) { return s + o.votes; }, 0);
+          $(containerId).innerHTML = opts.map(function (o, i) {
+            var pct = total ? Math.round(o.votes / total * 100) : 0;
+            return '<button type="button" class="opt' + (myPick === i ? " picked" : "") + '" ' + dataAttr + '="' + i + '">' +
+              '<span class="bar" style="width:' + pct + '%"></span>' +
+              '<span class="row"><span>' + esc(o.name) + (myPick === i ? " ✓" : "") + "</span><span>" + o.votes + " votes · " + pct + "%</span></span>" +
+              "</button>";
+          }).join("");
+          $(totalId).innerHTML = totalTextFn(total);
+        }
+
+        function renderDining() {
+          makePoll(dining, myDish, "pollOpts", "pollTotal", "data-dish", function (total) {
+            return "<b>" + total + "</b> students have voted · Results announced Wed evening and posted to Tracker.";
+          });
+          var btns = document.querySelectorAll("[data-dish]");
+          for (var i = 0; i < btns.length; i++) {
+            btns[i].addEventListener("click", function () {
+              var idx = +this.getAttribute("data-dish");
+              if (myDish === idx) return;
+              if (myDish >= 0) dining[myDish].votes--;
+              myDish = idx; dining[idx].votes++;
+              renderDining();
+              toast("Voted for “" + dining[idx].name + "” — change it anytime before Wed 8:00 PM");
+            });
+          }
+        }
+
+        function renderIceCream() {
+          makePoll(flavors, myFlavor, "flavorOpts", "flavorTotal", "data-flavor", function (total) {
+            return "<b>" + total + "</b> votes so far · Winner is featured next week at the Dining Hall and The Grille.";
+          });
+          var fb = document.querySelectorAll("[data-flavor]");
+          for (var i = 0; i < fb.length; i++) {
+            fb[i].addEventListener("click", function () {
+              var idx = +this.getAttribute("data-flavor");
+              if (myFlavor === idx) return;
+              if (myFlavor >= 0) flavors[myFlavor].votes--;
+              myFlavor = idx; flavors[idx].votes++;
+              renderIceCream();
+              toast("Voted for “" + flavors[idx].name + "” — thanks for deciding with us!");
+            });
+          }
+          // re-render spot poll separately to keep listeners fresh without recursion loop
+          var total2 = spots.reduce(function (s, o) { return s + o.votes; }, 0);
+          $("spotOpts").innerHTML = spots.map(function (o, i) {
+            var pct = total2 ? Math.round(o.votes / total2 * 100) : 0;
+            return '<button type="button" class="opt' + (mySpot === i ? " picked" : "") + '" data-spot="' + i + '">' +
+              '<span class="bar" style="width:' + pct + '%"></span>' +
+              '<span class="row"><span>' + esc(o.name) + (mySpot === i ? " ✓" : "") + "</span><span>" + o.votes + " votes · " + pct + "%</span></span>" +
+              "</button>";
+          }).join("");
+          $("spotTotal").innerHTML = "<b>" + total2 + "</b> votes so far · You decide. We execute. Everyone sees the result here.";
+          var sb = document.querySelectorAll("[data-spot]");
+          for (var j = 0; j < sb.length; j++) {
+            sb[j].addEventListener("click", function () {
+              var idx2 = +this.getAttribute("data-spot");
+              if (mySpot === idx2) return;
+              if (mySpot >= 0) spots[mySpot].votes--;
+              mySpot = idx2; spots[idx2].votes++;
+              renderIceCream();
+              toast("Voted — the top spot goes to Dining Services next week");
+            });
+          }
+        }
+
+        function renderQA() {
+          $("qaList").innerHTML = qas.map(function (item) {
+            return '<article class="qa-card"><h3>' + esc(item.q) + '</h3><div class="who">' + esc(item.who) + '</div>' +
+              '<div class="answer">' + item.a + "</div></article>";
+          }).join("");
+          $("peopleList").innerHTML = people.map(function (p) {
+            return '<article class="person"><div class="avatar">' + esc(p.init) + '</div><div><b>' + esc(p.name) +
+              "</b><small>" + esc(p.tags) + " · " + esc(p.note) + "</small></div></article>";
+          }).join("");
+        }
+        $("askBtn").addEventListener("click", function () {
+          var v = $("askInput").value.trim();
+          if (!v) { toast("Write your question first"); return; }
+          qas.unshift({ q: v, who: "Just now · Awaiting reply", a: "Your question is in the Q&amp;A queue. A matched upperclass volunteer will reply within 48 hours." });
+          $("askInput").value = "";
+          renderQA();
+          toast("Question posted — track its status on this page");
+        });
+        $("askInput").addEventListener("keydown", function (e) { if (e.key === "Enter") $("askBtn").click(); });
+
+        /* ---------- Connect ---------- */
+        var INTERESTS = ["STEM", "Music", "Sports", "Art", "Debate", "Writing", "Service"];
+        var students = [
+          { init: "M", name: "Maya R.", grade: 10, kind: "Boarder", clubs: ["Robotics Team", "Photography Club"], interests: ["STEM", "Art"], note: "Happy to swap physics notes and camera tips." },
+          { init: "E", name: "Ethan L.", grade: 12, kind: "Boarder", clubs: ["Debate Society", "Model UN"], interests: ["Debate", "Writing"], note: "Senior mentor — ask about debate tryouts and essays." },
+          { init: "P", name: "Priya S.", grade: 11, kind: "Day Student", clubs: ["Chamber Choir", "Musical Theater"], interests: ["Music", "Art"], note: "Soprano. Always up for a practice-room duet." },
+          { init: "D", name: "Diego F.", grade: 9, kind: "Boarder", clubs: ["Soccer", "Spanish Club"], interests: ["Sports", "Writing"], note: "New this year — looking for a Spanish conversation partner." },
+          { init: "H", name: "Hana K.", grade: 11, kind: "Boarder", clubs: ["Math Club", "Women in STEM"], interests: ["STEM"], note: "Competition math — ask about AMC/AIME prep groups." },
+          { init: "N", name: "Noah B.", grade: 10, kind: "Day Student", clubs: ["Golf Team", "Community Service Club"], interests: ["Sports", "Service"], note: "Volunteers at the food bank on weekends — rides from campus Saturdays." },
+          { init: "Z", name: "Zoe W.", grade: 12, kind: "Boarder", clubs: ["School Newspaper", "Creative Writing Circle"], interests: ["Writing", "Debate"], note: "Editor — happy to look at a draft before you submit." },
+          { init: "O", name: "Omar A.", grade: 9, kind: "Day Student", clubs: ["Robotics Team", "Chess Club"], interests: ["STEM", "Sports"], note: "Building a line-follower robot; chess ladder on Fridays." }
+        ];
+        var dirGrade = "All", dirInterest = "All", dirQuery = "";
+        var saidHi = {};
+
+        function renderDirChips() {
+          var grades = ["All", "9", "10", "11", "12"];
+          $("dirGradeRow").innerHTML = '<span class="flabel">Grade</span>' + grades.map(function (g) {
+            return '<button type="button" class="fchip' + (dirGrade === g ? " on" : "") + '" data-dgrade="' + g + '">' + (g === "All" ? "All" : "Grade " + g) + "</button>";
+          }).join("");
+          var ints = ["All"].concat(INTERESTS);
+          $("dirInterestRow").innerHTML = '<span class="flabel">Interest</span>' + ints.map(function (t) {
+            return '<button type="button" class="fchip' + (dirInterest === t ? " on" : "") + '" data-dint="' + t + '">' + t + "</button>";
+          }).join("");
+          var gb = document.querySelectorAll("[data-dgrade]");
+          for (var i = 0; i < gb.length; i++) gb[i].addEventListener("click", function () { dirGrade = this.getAttribute("data-dgrade"); renderDirChips(); renderDirectory(); });
+          var ib = document.querySelectorAll("[data-dint]");
+          for (var j = 0; j < ib.length; j++) ib[j].addEventListener("click", function () { dirInterest = this.getAttribute("data-dint"); renderDirChips(); renderDirectory(); });
+        }
+
+        function renderDirectory() {
+          var q = dirQuery.trim().toLowerCase();
+          var list = students.filter(function (s) {
+            if (dirGrade !== "All" && s.grade !== +dirGrade) return false;
+            if (dirInterest !== "All" && s.interests.indexOf(dirInterest) === -1) return false;
+            if (q) {
+              var hay = (s.name + " " + s.clubs.join(" ") + " " + s.interests.join(" ")).toLowerCase();
+              if (hay.indexOf(q) === -1) return false;
+            }
+            return true;
+          });
+          $("dirList").innerHTML = list.length ? list.map(function (s) {
+            var hi = saidHi[s.name];
+            return '<article class="ccard"><div class="dir-top"><div class="avatar">' + esc(s.init) + '</div>' +
+              '<div style="flex:1;min-width:0;"><b>' + esc(s.name) + " · Grade " + s.grade + "</b><small>" + esc(s.kind) + " · " + esc(s.note) + "</small></div></div>" +
+              '<div class="tags">' + s.clubs.map(function (c) { return '<span class="tag cat">' + esc(c) + "</span>"; }).join("") +
+              s.interests.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") + "</div>" +
+              '<button type="button" class="sayhi' + (hi ? " sent" : "") + '" data-hi="' + esc(s.name) + '">' +
+              (hi ? "Hi sent ✓ — they'll reply by school email or GChat" : "Say hi · via school email / Google Chat") + "</button></article>";
+          }).join("") : '<p class="none-note">No students match those filters — try widening the grade or interest.</p>';
+          var hb = document.querySelectorAll("[data-hi]");
+          for (var i = 0; i < hb.length; i++) {
+            hb[i].addEventListener("click", function () {
+              var k = this.getAttribute("data-hi");
+              saidHi[k] = !saidHi[k];
+              renderDirectory();
+              if (saidHi[k]) toast("Hi sent to " + k + " — contact stays on school email / GChat");
+            });
+          }
+        }
+        $("dirSearch").addEventListener("input", function () { dirQuery = this.value; renderDirectory(); });
+
+        var myInterests = { STEM: true };
+        var myCommitments = [
+          { name: "Honors Physics lab", day: "Tue", start: 15.5, end: 17 },
+          { name: "Choir rehearsal", day: "Wed", start: 19, end: 20 }
+        ];
+        var clubs = [
+          { name: "Robotics Team", interest: "STEM", day: "Tue", start: 16, end: 18, where: "Innovation Lab" },
+          { name: "Math Club", interest: "STEM", day: "Wed", start: 16, end: 17, where: "Math Wing · Room 204" },
+          { name: "Debate Society", interest: "Debate", day: "Thu", start: 19, end: 21, where: "Ding Hall" },
+          { name: "Chamber Choir", interest: "Music", day: "Wed", start: 19, end: 20.5, where: "Music Building" },
+          { name: "Art & Design Studio", interest: "Art", day: "Fri", start: 15.5, end: 17, where: "Arts Center" },
+          { name: "Creative Writing Circle", interest: "Writing", day: "Mon", start: 19, end: 20, where: "Library · Room 3" },
+          { name: "Community Service Club", interest: "Service", day: "Sat", start: 10, end: 12, where: "Student Center" },
+          { name: "Golf Conditioning", interest: "Sports", day: "Tue", start: 16.5, end: 17.5, where: "Gym · Simulator Room" }
+        ];
+        var joinedClubs = {};
+        function fmtTime(h) {
+          var hr = Math.floor(h), min = Math.round((h - hr) * 60);
+          var ap = hr >= 12 ? "PM" : "AM";
+          var h12 = hr % 12; if (h12 === 0) h12 = 12;
+          return h12 + ":" + (min < 10 ? "0" : "") + min + " " + ap;
+        }
+        function clubConflict(c) {
+          for (var i = 0; i < myCommitments.length; i++) {
+            var m = myCommitments[i];
+            if (m.day === c.day && c.start < m.end && m.start < c.end) return m;
+          }
+          return null;
+        }
+        function renderClubChips() {
+          $("clubChips").innerHTML = '<span class="flabel">My interests</span>' + INTERESTS.map(function (t) {
+            return '<button type="button" class="fchip' + (myInterests[t] ? " on" : "") + '" data-cint="' + t + '">' + t + "</button>";
+          }).join("");
+          var cb = document.querySelectorAll("[data-cint]");
+          for (var i = 0; i < cb.length; i++) cb[i].addEventListener("click", function () {
+            var k = this.getAttribute("data-cint");
+            myInterests[k] = !myInterests[k];
+            renderClubChips(); renderClubs();
+          });
+        }
+        function renderClubs() {
+          var picked = INTERESTS.filter(function (t) { return myInterests[t]; });
+          if (!picked.length) { $("clubList").innerHTML = '<p class="none-note">Pick at least one interest above to see club matches.</p>'; return; }
+          var list = clubs.filter(function (c) { return picked.indexOf(c.interest) !== -1; });
+          $("clubList").innerHTML = list.length ? list.map(function (c) {
+            var conf = clubConflict(c);
+            var joined = joinedClubs[c.name];
+            return '<article class="ccard"><div class="dir-top" style="margin-bottom:6px;"><div style="flex:1;min-width:0;"><b>' + esc(c.name) + "</b><small>" +
+              esc(c.day) + " · " + fmtTime(c.start) + "–" + fmtTime(c.end) + " · " + esc(c.where) + '</small></div><span class="tag cat">' + esc(c.interest) + "</span></div>" +
+              (conf
+                ? '<div class="conflict"><div><b>Schedule conflict:</b> overlaps your ' + esc(conf.name) + " (" + esc(conf.day) + " " + fmtTime(conf.start) + "–" + fmtTime(conf.end) + "). You can still join — ask the club leader about arriving late or alternating weeks.</div></div>"
+                : '<div class="fits"><div><b>Fits your schedule</b> — no clash with your current commitments.</div></div>') +
+              '<button type="button" class="sayhi' + (joined ? " sent" : "") + '" data-club="' + esc(c.name) + '">' +
+              (joined ? "Joined ✓ — leader notified via school email" : "Join club") + "</button></article>";
+          }).join("") : '<p class="none-note">No clubs match those interests yet — new clubs are added each term.</p>';
+          var jb = document.querySelectorAll("[data-club]");
+          for (var i = 0; i < jb.length; i++) {
+            jb[i].addEventListener("click", function () {
+              var k = this.getAttribute("data-club");
+              joinedClubs[k] = !joinedClubs[k];
+              renderClubs();
+              if (joinedClubs[k]) toast("Joined “" + k + "” — the leader will reach out by school email");
+            });
+          }
+        }
+
+        var trips = [
+          { route: "Campus → JFK Airport", when: "Sat, Dec 19 · 8:00 AM", note: "Winter break flight day — splitting a car service to JFK. Two seats open.", by: "Grade 11 · Boarder", count: 2, joined: false },
+          { route: "Campus → Princeton Junction Station", when: "Sat, Dec 19 · 9:45 AM", note: "NJ Transit up to NYC Penn Station. Ride to the station together?", by: "Grade 10 · Day Student", count: 1, joined: false },
+          { route: "Newark Airport (EWR) → Campus", when: "Sun, Jan 3 · 4:00 PM", note: "Flying back in for the new term — share a ride back to the dorms.", by: "Grade 12 · Boarder", count: 3, joined: false },
+          { route: "Campus → Philadelphia Day Trip", when: "Sat, Jan 30 · 10:00 AM", note: "Long weekend — art museum and Reading Terminal Market, back by 6:00 PM.", by: "Grade 9 · Boarder", count: 2, joined: false }
+        ];
+        function renderTrips() {
+          $("tripList").innerHTML = trips.map(function (t, i) {
+            return '<article class="ccard"><b style="font-size:14.5px;">' + esc(t.route) + "</b>" +
+              '<p class="wish-meta" style="margin:4px 0 6px;">' + esc(t.when) + " · Posted by " + esc(t.by) + "</p>" +
+              '<p style="margin:0;font-size:13px;line-height:1.6;color:var(--ink-soft);">' + esc(t.note) + "</p>" +
+              '<button type="button" class="sayhi' + (t.joined ? " sent" : "") + '" data-trip="' + i + '">' +
+              (t.joined ? "You're in ✓ · " : "Join ride · ") + t.count + (t.count === 1 ? " student going" : " students going") + "</button></article>";
+          }).join("");
+          var tb = document.querySelectorAll("[data-trip]");
+          for (var i = 0; i < tb.length; i++) {
+            tb[i].addEventListener("click", function () {
+              var t = trips[+this.getAttribute("data-trip")];
+              t.joined = !t.joined;
+              t.count += t.joined ? 1 : -1;
+              renderTrips();
+              if (t.joined) toast("You're on the list — coordinate in the school GChat group");
+            });
+          }
+        }
+        $("tripPost").addEventListener("click", function () {
+          var r = $("tripRoute").value.trim();
+          if (!r) { toast("Add a route first, e.g. Campus → EWR"); return; }
+          var w = $("tripWhen").value.trim() || "Date TBD";
+          trips.unshift({ route: r, when: w, note: "Just posted — reply here or find me on school GChat to coordinate.", by: "Me · Just now", count: 1, joined: true });
+          $("tripRoute").value = ""; $("tripWhen").value = "";
+          renderTrips();
+          toast("Trip posted to the Travel Buddy Board");
+        });
+
+        var SUBJECTS = ["Math", "Physics", "Chemistry", "Spanish", "English", "History"];
+        var buddies = [
+          { init: "K", name: "Kenji T.", grade: 11, strong: ["Math", "Physics"], note: "Competition math — Sunday problem sessions in the library." },
+          { init: "L", name: "Lucía M.", grade: 12, strong: ["Spanish", "English"], note: "Native speaker; conversation practice over lunch, Tue/Thu." },
+          { init: "B", name: "Ben O.", grade: 10, strong: ["Chemistry", "Math"], note: "Shares an error-log template that actually works." },
+          { init: "S", name: "Sara D.", grade: 11, strong: ["History", "English"], note: "Essay outlines and source analysis — brings tea." },
+          { init: "I", name: "Ivy C.", grade: 10, strong: ["Physics", "Chemistry"], note: "Lab-report partner; meets Wed after dinner." }
+        ];
+        var buddySubject = "Math";
+        var buddyReq = {};
+        function renderBuddyChips() {
+          $("buddyChips").innerHTML = '<span class="flabel">Subject</span>' + SUBJECTS.map(function (s) {
+            return '<button type="button" class="fchip' + (buddySubject === s ? " on" : "") + '" data-bsub="' + s + '">' + s + "</button>";
+          }).join("");
+          var bb = document.querySelectorAll("[data-bsub]");
+          for (var i = 0; i < bb.length; i++) bb[i].addEventListener("click", function () { buddySubject = this.getAttribute("data-bsub"); renderBuddyChips(); renderBuddies(); });
+        }
+        function renderBuddies() {
+          var list = buddies.filter(function (b) { return b.strong.indexOf(buddySubject) !== -1; });
+          $("buddyList").innerHTML = list.length ? list.map(function (b) {
+            var req = buddyReq[b.name];
+            return '<article class="ccard"><div class="dir-top" style="margin-bottom:6px;"><div class="avatar">' + esc(b.init) + '</div>' +
+              '<div style="flex:1;min-width:0;"><b>' + esc(b.name) + " · Grade " + b.grade + "</b><small>" + esc(b.note) + "</small></div></div>" +
+              '<div class="tags">' + b.strong.map(function (s) { return '<span class="tag' + (s === buddySubject ? " cat" : "") + '">Strong: ' + esc(s) + "</span>"; }).join("") + "</div>" +
+              '<button type="button" class="sayhi' + (req ? " sent" : "") + '" data-buddy="' + esc(b.name) + '">' +
+              (req ? "Requested ✓ — they'll confirm by school email" : "Request a " + esc(buddySubject) + " study session") + "</button></article>";
+          }).join("") : '<p class="none-note">No study buddies for ' + esc(buddySubject) + " yet — check back as more students opt in.</p>";
+          var rb = document.querySelectorAll("[data-buddy]");
+          for (var i = 0; i < rb.length; i++) {
+            rb[i].addEventListener("click", function () {
+              var k = this.getAttribute("data-buddy");
+              buddyReq[k] = !buddyReq[k];
+              renderBuddies();
+              if (buddyReq[k]) toast("Request sent to " + k + " — coordinate on school GChat");
+            });
+          }
+        }
+
+        var tabs = document.querySelectorAll("#tabbar button");
+        function switchTab(name) {
+          for (var i = 0; i < tabs.length; i++) {
+            tabs[i].classList.toggle("on", tabs[i].getAttribute("data-tab") === name);
+          }
+          var panels = document.querySelectorAll(".panel");
+          for (var j = 0; j < panels.length; j++) panels[j].classList.remove("active");
+          $("panel-" + name).classList.add("active");
+          $("fabBar").classList.toggle("show", name === "wishes");
+          $("main").scrollTop = 0;
+        }
+        for (var t = 0; t < tabs.length; t++) {
+          tabs[t].addEventListener("click", function () { switchTab(this.getAttribute("data-tab")); });
+        }
+
+        function openSheet() { $("scrim").classList.add("show"); $("sheet").classList.add("show"); }
+        function closeSheet() { $("scrim").classList.remove("show"); $("sheet").classList.remove("show"); }
+        $("fab").addEventListener("click", openSheet);
+        $("scrim").addEventListener("click", closeSheet);
+        $("cancelWish").addEventListener("click", closeSheet);
+        $("submitWish").addEventListener("click", function () {
+          var title = $("fTitle").value.trim();
+          if (!title) { toast("Write a title for your wish first"); return; }
+          wishes.unshift({
+            id: Date.now(), title: title, cat: $("fCat").value,
+            by: "Me · Just now", date: "Today", votes: 1, step: 0,
+            note: "<b>Just now:</b> Wish received and added to this week's count. The next execution report will cover its progress."
+          });
+          myVotes[wishes[0].id] = true;
+          $("fTitle").value = ""; $("fDetail").value = "";
+          closeSheet();
+          sortMode = "new";
+          $("sortNew").classList.add("on"); $("sortVotes").classList.remove("on");
+          renderWishes(); renderTrack();
+          toast("Wish submitted — status: Received ✓");
+        });
+
+        renderWishes();
+        renderTrack();
+        renderCal();
+        renderDining();
+        renderIceCream();
+        renderQA();
+        renderDirChips();
+        renderDirectory();
+        renderClubChips();
+        renderClubs();
+        renderTrips();
+        renderBuddyChips();
+        renderBuddies();
+        $("fabBar").classList.add("show");
+      })();
+    </script>
+  </body>
+</html>
