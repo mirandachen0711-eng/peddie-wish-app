@@ -507,8 +507,7 @@
         <div class="stats">
           <div class="stat"><b id="statTotal">–</b><span>Total Wishes</span></div>
           <div class="stat"><b id="statDoing">–</b><span>Votes Cast</span></div>
-          <div class="stat"><b id="statDone">–</b><span>Top Wish</span></div>
-        </div>
+                  </div>
         <p class="demo-note">Live wish collection is open · Add your wish and vote · Full version launches end of January</p>
       </header>
 
@@ -919,7 +918,6 @@
           $("statTotal").textContent = liveLoaded ? liveWishes.length : "–";
           var totalVotes = liveWishes.reduce(function (s, w) { return s + w.votes; }, 0);
           $("statDoing").textContent = liveLoaded ? totalVotes : "–";
-          $("statDone").textContent = liveLoaded ? liveWishes.reduce(function (m, w) { return Math.max(m, w.votes); }, 0) : "–";
         }
         function renderDemo() {
           var list = wishes.slice().sort(function (a, b) { return b.votes - a.votes; });
