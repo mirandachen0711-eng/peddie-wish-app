@@ -483,6 +483,8 @@
       .anon-row input { width: 16px; height: 16px; }
       .my-wish { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line, #d8e0ec); font-size: 13.5px; }
       .my-wish b { white-space: nowrap; }
+      .tmpl { display: block; width: 100%; text-align: left; border: 1px solid var(--line, #d8e0ec); background: var(--card, #fff); color: inherit; border-radius: 12px; padding: 9px 12px; font-size: 13.5px; margin: 6px 0; cursor: pointer; }
+      .tmpl:active { opacity: .75; }
     </style>
   </head>
   <body>
@@ -622,7 +624,7 @@
         <section class="panel" id="panel-connect">
           <div class="panel-head">
             <h2>Connect</h2>
-            <button type="button" class="account-btn" id="accountBtn" aria-label="Open account"><span class="avatar" id="accountAvatar">?</span><span id="accountLabel">Account</span></button>
+            <button type="button" class="account-btn" id="accountBtn" aria-label="Register"><span class="avatar" id="accountAvatar">?</span><span id="accountLabel">Register</span></button>
           </div>
           <p class="sub">Meet people beyond your own circle — an opt-in student directory, club matching, ride shares for breaks, and study buddies.</p>
           <div class="optin-note"><b>Opt-in only:</b> You're listed only if you opt in. Contact happens through <b>school email or Google Chat</b> — no private phone numbers are ever shown. <b>Demo profiles:</b> the students below are fictional sample entries so you can see how it works.</div>
@@ -688,9 +690,9 @@
         <button class="cancel" id="cancelWish" type="button">Cancel</button>
       </div>
 
-      <div class="sheet" id="accountSheet" role="dialog" aria-label="Account">
-        <h3>Account</h3>
-        <p>Optional. With an account, your wishes post under your name and grade. Without one, they post anonymously.</p>
+      <div class="sheet" id="accountSheet" role="dialog" aria-label="Register">
+        <h3>Register</h3>
+        <p>Optional. Register to keep your profile here and see your wishes and votes. Wishes always post anonymously, registered or not.</p>
         <label for="aName">Name</label>
         <input id="aName" type="text" maxlength="40" placeholder="e.g. Alex Kim" autocomplete="name" />
         <label for="aGrade">Grade</label>
@@ -702,11 +704,20 @@
         </select>
         <label for="aDorm">Dorm (optional)</label>
         <input id="aDorm" type="text" maxlength="40" placeholder="e.g. Masters North" />
-        <label class="anon-row"><input type="checkbox" id="aAnon" /> Post wishes anonymously</label>
-        <button class="btn" id="saveAccount" type="button">Save Account</button>
+        <button class="btn" id="saveAccount" type="button">Save Registration</button>
         <div id="myWishesBox"></div>
-        <button class="cancel" id="clearAccount" type="button">Remove Account</button>
+        <button class="cancel" id="clearAccount" type="button">Remove Registration</button>
         <button class="cancel" id="closeAccount" type="button">Close</button>
+      </div>
+
+      <div class="sheet" id="hiSheet" role="dialog" aria-label="Say hi">
+        <h3 id="hiTitle">Say hi</h3>
+        <p>Pick an opener or write your own. Keep it school-related — in the full version, hellos go through school email / GChat. Demo profiles are fictional, so this is a preview.</p>
+        <div id="hiTemplates"></div>
+        <label for="hiText">Your Message</label>
+        <textarea id="hiText" maxlength="280" placeholder="Write your own hello…"></textarea>
+        <button class="btn" id="hiSend" type="button">Send Hi</button>
+        <button class="cancel" id="hiCancel" type="button">Cancel</button>
       </div>
 
       <div class="toast" id="toast"></div>
@@ -781,8 +792,8 @@
         function renderAccountBtn() {
           var av = $("accountAvatar"), lb = $("accountLabel");
           if (!av) return;
-          if (account && account.name) { av.textContent = account.name.trim().charAt(0).toUpperCase(); lb.textContent = account.name.trim().split(" ")[0]; }
-          else { av.textContent = "?"; lb.textContent = "Account"; }
+          if (account && account.name) { av.textContent = account.name.trim().charAt(0).toUpperCase(); lb.textContent = "Register ✓"; }
+          else { av.textContent = "?"; lb.textContent = "Register"; }
         }
         function renderMyWishes() {
           var box = $("myWishesBox");
@@ -800,7 +811,7 @@
           }).catch(function () {});
         }
         function openAccount() {
-          if (account) { $("aName").value = account.name || ""; $("aGrade").value = account.grade || "9"; $("aDorm").value = account.dorm || ""; $("aAnon").checked = !!account.anon; }
+          if (account) { $("aName").value = account.name || ""; $("aGrade").value = account.grade || "9"; $("aDorm").value = account.dorm || ""; }
           renderMyWishes();
           $("scrim").classList.add("show"); $("accountSheet").classList.add("show");
         }
@@ -1104,7 +1115,7 @@
           { init: "O", name: "Omar A.", grade: 9, kind: "Day Student", clubs: ["Robotics Team", "Chess Club"], interests: ["STEM", "Sports"], note: "Building a line-follower robot; chess ladder on Fridays." }
         ];
         var dirGrade = "All", dirInterest = "All", dirQuery = "";
-        var saidHi = {};
+        var saidHi = lsGet("wishapp_his", {});
 
         function renderDirChips() {
           var grades = ["All", "9", "10", "11", "12"];
@@ -1139,15 +1150,21 @@
               '<div class="tags">' + s.clubs.map(function (c) { return '<span class="tag cat">' + esc(c) + "</span>"; }).join("") +
               s.interests.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") + "</div>" +
               '<button type="button" class="sayhi' + (hi ? " sent" : "") + '" data-hi="' + esc(s.name) + '">' +
-              (hi ? "Hi sent ✓ — they'll reply by school email or GChat" : "Say hi · via school email / Google Chat") + "</button></article>";
+              (hi ? "Hi sent ✓" : "Say Hi") + "</button></article>";
           }).join("") : '<p class="none-note">No students match those filters — try widening the grade or interest.</p>';
           var hb = document.querySelectorAll("[data-hi]");
           for (var i = 0; i < hb.length; i++) {
             hb[i].addEventListener("click", function () {
               var k = this.getAttribute("data-hi");
-              saidHi[k] = !saidHi[k];
-              renderDirectory();
-              if (saidHi[k]) toast("Hi sent to " + k + " — contact stays on school email / GChat");
+              if (saidHi[k]) { toast("You already said hi to " + k.split(" ")[0]); return; }
+              var s = students.filter(function (x) { return x.name === k; })[0];
+              var tag = (s.clubs && s.clubs[0]) || (s.interests && s.interests[0]) || "school";
+              var myGrade = account && account.grade ? account.grade : "9";
+              openHiSheet(k, [
+                "Hi! I'm in Grade " + myGrade + " — can I ask you about " + tag + "?",
+                "Hi! I saw you're into " + tag + ". How did you get started?",
+                "Hi! We have the same wish — want to team up on it?"
+              ]);
             });
           }
         }
@@ -1274,20 +1291,23 @@
         function renderBuddies() {
           var list = buddies.filter(function (b) { return b.strong.indexOf(buddySubject) !== -1; });
           $("buddyList").innerHTML = list.length ? list.map(function (b) {
-            var req = buddyReq[b.name];
+            var req = saidHi[b.name];
             return '<article class="ccard"><div class="dir-top" style="margin-bottom:6px;"><div class="avatar">' + esc(b.init) + '</div>' +
               '<div style="flex:1;min-width:0;"><b>' + esc(b.name) + " · Grade " + b.grade + "</b><small>" + esc(b.note) + "</small></div></div>" +
               '<div class="tags">' + b.strong.map(function (s) { return '<span class="tag' + (s === buddySubject ? " cat" : "") + '">Strong: ' + esc(s) + "</span>"; }).join("") + "</div>" +
               '<button type="button" class="sayhi' + (req ? " sent" : "") + '" data-buddy="' + esc(b.name) + '">' +
-              (req ? "Requested ✓ — they'll confirm by school email" : "Request a " + esc(buddySubject) + " study session") + "</button></article>";
+              (req ? "Hi sent ✓" : "Say Hi") + "</button></article>";
           }).join("") : '<p class="none-note">No study buddies for ' + esc(buddySubject) + " yet — check back as more students opt in.</p>";
           var rb = document.querySelectorAll("[data-buddy]");
           for (var i = 0; i < rb.length; i++) {
             rb[i].addEventListener("click", function () {
               var k = this.getAttribute("data-buddy");
-              buddyReq[k] = !buddyReq[k];
-              renderBuddies();
-              if (buddyReq[k]) toast("Request sent to " + k + " — coordinate on school GChat");
+              if (saidHi[k]) { toast("You already said hi to " + k.split(" ")[0]); return; }
+              openHiSheet(k, [
+                "Hi! Want to study " + buddySubject + " together sometime?",
+                "Hi! I'm working on " + buddySubject + " too — want to compare notes?",
+                "Hi! Could you help me with " + buddySubject + " this week?"
+              ]);
             });
           }
         }
@@ -1307,26 +1327,50 @@
           tabs[t].addEventListener("click", function () { switchTab(this.getAttribute("data-tab")); });
         }
 
-        function openSheet() { if (account && account.grade) $("fGrade").value = account.grade; $("scrim").classList.add("show"); $("sheet").classList.add("show"); }
+        function openSheet() { $("scrim").classList.add("show"); $("sheet").classList.add("show"); }
         function closeSheet() { $("scrim").classList.remove("show"); $("sheet").classList.remove("show"); }
         $("fab").addEventListener("click", openSheet);
-        $("scrim").addEventListener("click", function () { closeSheet(); closeAccountSheet(); });
+        var currentHiName = null;
+        function openHiSheet(name, templates) {
+          currentHiName = name;
+          $("hiTitle").textContent = "Say hi to " + name.split(" ")[0];
+          $("hiText").value = "";
+          $("hiTemplates").innerHTML = templates.map(function (t, i) {
+            return '<button type="button" class="tmpl" data-tmpl="' + i + '">' + esc(t) + "</button>";
+          }).join("");
+          var tb = $("hiTemplates").querySelectorAll("[data-tmpl]");
+          for (var i = 0; i < tb.length; i++) {
+            tb[i].addEventListener("click", function () { $("hiText").value = templates[+this.getAttribute("data-tmpl")]; });
+          }
+          $("scrim").classList.add("show"); $("hiSheet").classList.add("show");
+        }
+        function closeHiSheet() { $("scrim").classList.remove("show"); $("hiSheet").classList.remove("show"); }
+        $("hiCancel").addEventListener("click", closeHiSheet);
+        $("hiSend").addEventListener("click", function () {
+          var text = $("hiText").value.trim();
+          if (!text) { toast("Pick an opener or write a hello first"); return; }
+          saidHi[currentHiName] = true; lsSet("wishapp_his", saidHi);
+          closeHiSheet();
+          renderDirectory(); renderBuddies();
+          toast("Hi sent to " + currentHiName.split(" ")[0] + " (demo) — in the full version it goes to their school inbox");
+        });
+        $("scrim").addEventListener("click", function () { closeSheet(); closeAccountSheet(); closeHiSheet(); });
         $("accountBtn").addEventListener("click", openAccount);
         $("closeAccount").addEventListener("click", closeAccountSheet);
         $("saveAccount").addEventListener("click", function () {
           var name = $("aName").value.trim();
           if (!name) { toast("Add your name, or close to stay anonymous"); return; }
-          account = { name: name, grade: $("aGrade").value, dorm: $("aDorm").value.trim(), anon: $("aAnon").checked };
+          account = { name: name, grade: $("aGrade").value, dorm: $("aDorm").value.trim() };
           lsSet("wishapp_account", account);
           renderAccountBtn();
-          toast("Account saved ✓");
+          toast("Registered ✓");
           closeAccountSheet();
         });
         $("clearAccount").addEventListener("click", function () {
           account = null; lsSet("wishapp_account", null);
-          $("aName").value = ""; $("aDorm").value = ""; $("aAnon").checked = false;
+          $("aName").value = ""; $("aDorm").value = "";
           renderAccountBtn();
-          toast("Account removed — wishes post anonymously");
+          toast("Registration removed");
         });
         $("cancelWish").addEventListener("click", closeSheet);
         $("submitWish").addEventListener("click", function () {
@@ -1334,11 +1378,10 @@
           if (!title) { toast("Write a title for your wish first"); return; }
           var detail = $("fDetail").value.trim();
           var wishText = detail ? (title + " — " + detail).slice(0, 280) : title.slice(0, 280);
-          var useAccount = account && account.name && !account.anon;
-          var grade = useAccount ? account.grade : $("fGrade").value;
+          var grade = $("fGrade").value;
           var btn = $("submitWish"); btn.disabled = true; btn.textContent = "Sending…";
           fetch(SB_URL + "/rest/v1/wishes", { method: "POST", headers: sbHeaders({ "Prefer": "return=representation" }),
-            body: JSON.stringify({ name: useAccount ? account.name : "Anonymous", grade: grade, dorm: useAccount ? (account.dorm || null) : null, wish: wishText, category: $("fCat").value, anonymous: !useAccount, approved: true }) })
+            body: JSON.stringify({ name: "Anonymous", grade: grade, dorm: null, wish: wishText, category: $("fCat").value, anonymous: true, approved: true }) })
           .then(function (r) {
             btn.disabled = false; btn.textContent = "Submit Wish";
             if (r.status !== 201) { toast("Couldn't send — try again in a moment"); return null; }
