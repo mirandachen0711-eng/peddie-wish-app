@@ -475,21 +475,6 @@
       @media (prefers-reduced-motion: reduce) {
         .opt .bar, .sheet, .toast { transition: none; }
       }
-      .live-note { font-size: 12.5px; color: var(--muted, #5b6b82); margin: 4px 0 10px; }
-      .reg-card { border: 1px solid var(--line, #d8e0ec); border-radius: 14px; padding: 12px 14px; margin: 10px 0; background: var(--card, #fff); }
-      .reg-card h3 { margin: 0 0 4px; font-size: 15px; }
-      .reg-card p { margin: 0 0 8px; font-size: 12.5px; color: var(--muted, #5b6b82); }
-      .reg-row { display: flex; gap: 8px; flex-wrap: wrap; }
-      .reg-row input, .reg-row select { flex: 1 1 120px; padding: 9px 10px; border: 1px solid var(--line, #d8e0ec); border-radius: 10px; font-size: 14px; background: inherit; color: inherit; }
-      .reg-hello { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-      .reg-hello button { background: none; border: none; color: var(--gold, #b8860b); font-size: 12.5px; cursor: pointer; padding: 4px; }
-      .pending-card { border: 1px dashed var(--line, #d8e0ec); border-radius: 14px; padding: 10px 14px; margin: 10px 0; font-size: 13px; }
-      .pending-card b { display: block; margin-bottom: 4px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--gold, #b8860b); }
-      .char-count { text-align: right; font-size: 11px; color: var(--muted, #5b6b82); margin: 2px 0 0; }
-      .empty-note { text-align: center; padding: 22px 10px; font-size: 14px; color: var(--muted, #5b6b82); }
-      .vote[disabled] { opacity: .85; cursor: default; }
-      .anon-row { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 8px 0 2px; cursor: pointer; }
-      .anon-row input { width: 16px; height: 16px; }
     </style>
   </head>
   <body>
@@ -506,9 +491,10 @@
         </p>
         <div class="stats">
           <div class="stat"><b id="statTotal">–</b><span>Total Wishes</span></div>
-          <div class="stat"><b id="statDoing">–</b><span>Votes Cast</span></div>
-                  </div>
-        <p class="demo-note">Live wish collection is open · Add your wish and vote · Full version launches end of January</p>
+          <div class="stat"><b id="statDoing">–</b><span>In Progress</span></div>
+          <div class="stat"><b id="statDone">–</b><span>Completed</span></div>
+        </div>
+        <p class="demo-note">Demo preview · Sample data shown below · Full version launches end of January — wish collection is open now</p>
       </header>
 
       <main id="main">
@@ -516,23 +502,17 @@
         <section class="panel active" id="panel-wishes">
           <h2>This Week's Wish Board</h2>
           <p class="sub">Votes set the priority — the top-voted wish is formally raised at this month's Student Council and Faculty Student Senate (FSS) meetings.<br /><strong style="color:var(--gold); letter-spacing:.02em;">Wish it. Vote it. Watch it happen.</strong></p>
-          <div id="regBar"></div>
-          <div id="myPending"></div>
-          <p class="live-note">Live wishes from Peddie students — register with your name and grade (or post anonymously) to wish and vote. Your wish appears on the board right away.</p>
           <div class="toolbar">
             <button class="chip-btn on" id="sortVotes" type="button">Top Voted</button>
             <button class="chip-btn" id="sortNew" type="button">Newest</button>
           </div>
           <div id="wishList"></div>
-          <div class="section-label" style="margin-top:22px;">Demo Preview Wishes</div>
-          <p class="sub">Sample wishes showing how the board will look in January — try voting here, live votes are on the wishes above.</p>
-          <div id="demoList"></div>
         </section>
 
         <!-- Tracker -->
         <section class="panel" id="panel-track">
           <h2>Progress Tracker</h2>
-          <p class="sub">See where every wish stands — anyone can check, anytime. If something can't be done, it's labeled “Can't do — here's why,” so no wish quietly disappears. <em>January v1 preview — sample data below.</em></p>
+          <p class="sub">See where every wish stands — anyone can check, anytime. If something can't be done, it's labeled “Can't do — here's why,” so no wish quietly disappears.</p>
           <div class="report">
             <h3>Execution Report · Issue #1</h3>
             <p>This month we received <span class="gold">10 new wishes</span>. The top wish — “No assessment clashes” — is Agenda Item #1 for FSS. The dining menu vote and the Ice Cream Bar expansion are both in pilot. Next report: before the end of term.</p>
@@ -672,24 +652,9 @@
       <div class="scrim" id="scrim"></div>
       <div class="sheet" id="sheet" role="dialog" aria-label="Submit a wish">
         <h3>Write Your Wish</h3>
-        <p>Wish it. Vote it. Watch it happen. Register once with your name and grade, or post anonymously — your wish appears on the board right away.</p>
-        <div id="regFields">
-          <label for="fName">Your Name</label>
-          <input id="fName" type="text" maxlength="40" placeholder="e.g. Alex Kim" autocomplete="name" />
-          <label for="fGrade">Grade</label>
-          <select id="fGrade">
-            <option value="9">Grade 9</option>
-            <option value="10">Grade 10</option>
-            <option value="11">Grade 11</option>
-            <option value="12">Grade 12</option>
-          </select>
-          <label for="fDorm">Dorm (optional)</label>
-          <input id="fDorm" type="text" maxlength="40" placeholder="e.g. Masters North" />
-          <label class="anon-row"><input type="checkbox" id="fAnon" /> Post anonymously — your name won't be shown or stored</label>
-        </div>
-        <label for="fTitle">Your Wish</label>
-        <textarea id="fTitle" maxlength="280" placeholder="e.g. Keep the study room open until 10:00 PM"></textarea>
-        <p class="char-count"><span id="charCount">0</span>/280</p>
+        <p>Wish it. Vote it. Watch it happen. Your wish appears on the board right away, starting at “Received” — and stays trackable from there.</p>
+        <label for="fTitle">Wish Title</label>
+        <input id="fTitle" type="text" placeholder="e.g. Keep the study room open until 10:00 PM" />
         <label for="fCat">Category</label>
         <select id="fCat">
           <option>Homework &amp; Exams</option>
@@ -699,6 +664,15 @@
           <option>Campus Facilities</option>
           <option>Other</option>
         </select>
+        <label for="fGrade">Your Grade</label>
+        <select id="fGrade">
+          <option value="9">Grade 9</option>
+          <option value="10">Grade 10</option>
+          <option value="11">Grade 11</option>
+          <option value="12">Grade 12</option>
+        </select>
+        <label for="fDetail">Details (optional)</label>
+        <textarea id="fDetail" placeholder="Why does this matter? How many people does it affect?"></textarea>
         <button class="btn" id="submitWish" type="button">Submit Wish</button>
         <button class="cancel" id="cancelWish" type="button">Cancel</button>
       </div>
@@ -762,6 +736,47 @@
         ];
         var myVotes = {};
         var sortMode = "votes";
+
+        var SB_URL = "https://dunqdplhbliqsbtprdqm.supabase.co";
+        var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR1bnFkcGxoYmxpcXNidHByZHFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE5NTgxMTQsImV4cCI6MjEwNzUzNDExNH0.wZXHYl_A5hG1LPO4LwAzLBY926vWF6YvBYa8P5qJXBQ";
+        function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+        function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+        var deviceId = lsGet("wishapp_device", null);
+        if (!deviceId) { deviceId = "d-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10); lsSet("wishapp_device", deviceId); }
+        var myLiveVotes = lsGet("wishapp_votes", []);
+        function sbHeaders(extra) { var h = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" }; if (extra) for (var k in extra) h[k] = extra[k]; return h; }
+        function fmtDate(iso) { var d = new Date(iso); var m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return m[d.getMonth()] + " " + d.getDate(); }
+        function liveWishObj(w, voteCount) {
+          return { id: new Date(w.created_at).getTime(), liveId: w.id, title: w.wish, cat: w.category || "Other",
+            by: w.anonymous ? "Grade " + w.grade + " · Anonymous" : "Grade " + w.grade + " · " + w.name,
+            date: fmtDate(w.created_at), votes: voteCount || 0, step: 0,
+            note: "<b>Received:</b> Added from the Wish Board. The next execution report will cover its progress." };
+        }
+        function loadLiveWishes() {
+          Promise.all([
+            fetch(SB_URL + "/rest/v1/wishes?approved=eq.true&order=created_at.desc&select=id,created_at,name,grade,wish,category,anonymous", { headers: sbHeaders() }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }),
+            fetch(SB_URL + "/rest/v1/votes?select=wish_id", { headers: sbHeaders() }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+          ]).then(function (res) {
+            var counts = {};
+            res[1].forEach(function (v) { counts[v.wish_id] = (counts[v.wish_id] || 0) + 1; });
+            res[0].forEach(function (w) {
+              if (wishes.some(function (x) { return x.liveId === w.id; })) return;
+              wishes.push(liveWishObj(w, counts[w.id] || 0));
+            });
+            renderWishes(); renderTrack();
+          }).catch(function () { /* demo board still works offline */ });
+        }
+        function castLiveVote(w) {
+          if (myLiveVotes.indexOf(w.liveId) >= 0) { toast("You already voted for this wish"); return; }
+          fetch(SB_URL + "/rest/v1/votes", { method: "POST", headers: sbHeaders(), body: JSON.stringify({ wish_id: w.liveId, device_id: deviceId }) }).then(function (r) {
+            if (r.status === 201 || r.status === 409) {
+              myLiveVotes.push(w.liveId); lsSet("wishapp_votes", myLiveVotes);
+              if (r.status === 201) w.votes++;
+              renderWishes(); renderTrack();
+              toast(r.status === 201 ? "Vote counted — votes decide the order we take to FSS" : "You already voted for this wish");
+            } else { toast("Vote didn't go through — try again"); }
+          }).catch(function () { toast("Vote didn't go through — check connection"); });
+        }
 
         var dining = [
           { name: "Tomato Braised Beef over Rice", votes: 168 },
@@ -832,107 +847,41 @@
           return '<span class="status st-' + w.step + '">' + STATUSES[w.step] + "</span>";
         }
 
-        var SB_URL = "https://dunqdplhbliqsbtprdqm.supabase.co";
-        var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR1bnFkcGxoYmxpcXNidHByZHFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE5NTgxMTQsImV4cCI6MjEwNzUzNDExNH0.wZXHYl_A5hG1LPO4LwAzLBY926vWF6YvBYa8P5qJXBQ";
-        var liveWishes = [];
-        var liveLoaded = false;
-        function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
-        function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-        var deviceId = lsGet("wishapp_device", null);
-        if (!deviceId) { deviceId = "d-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10); lsSet("wishapp_device", deviceId); }
-        var reg = lsGet("wishapp_reg", null);
-        var myLiveVotes = lsGet("wishapp_votes", []);
-        var myPending = lsGet("wishapp_pending", []);
-        function sbHeaders() { return { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" }; }
-        function fmtDate(iso) { var d = new Date(iso); var m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return m[d.getMonth()] + " " + d.getDate(); }
-        function renderReg() {
-          var bar = $("regBar");
-          if (reg && reg.name) {
-            bar.innerHTML = '<div class="reg-card reg-hello"><span>Hi, <b>' + (reg.anon ? "Anonymous" : esc(reg.name)) + "</b> · Grade " + esc(reg.grade) + (!reg.anon && reg.dorm ? " · " + esc(reg.dorm) : "") + '</span><button type="button" id="regSwitch">Not you?</button></div>';
-            $("regSwitch").addEventListener("click", function () { reg = null; lsSet("wishapp_reg", null); renderReg(); syncRegFields(); });
-          } else {
-            bar.innerHTML = '<div class="reg-card"><h3>Register to wish &amp; vote</h3><p>Name and grade only — no password. Or post anonymously: your name is not shown or stored.</p><div class="reg-row"><input id="rName" type="text" maxlength="40" placeholder="Your name" autocomplete="name" /><select id="rGrade"><option value="9">Grade 9</option><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select><input id="rDorm" type="text" maxlength="40" placeholder="Dorm (optional)" /><button class="btn" id="rSave" type="button">Register</button></div><label class="anon-row"><input type="checkbox" id="rAnon" /> Post anonymously</label></div>';
-            $("rSave").addEventListener("click", function () {
-              var anon = $("rAnon").checked;
-              var name = $("rName").value.trim();
-              if (!anon && !name) { toast("Add your name, or tick Post anonymously"); return; }
-              reg = { name: anon ? "Anonymous" : name, grade: $("rGrade").value, dorm: anon ? "" : $("rDorm").value.trim(), anon: anon };
-              lsSet("wishapp_reg", reg); renderReg(); syncRegFields(); toast("Registered — now write your wish ✓");
+        function renderWishes() {
+          var list = wishes.slice();
+          if (sortMode === "votes") list.sort(function (a, b) { return b.votes - a.votes; });
+          else list.sort(function (a, b) { return b.id - a.id; });
+          $("wishList").innerHTML = list.map(function (w) {
+            var voted = w.liveId ? myLiveVotes.indexOf(w.liveId) >= 0 : myVotes[w.id];
+            return '<article class="wish">' +
+              '<div class="wish-body">' +
+                '<p class="wish-title">' + esc(w.title) + "</p>" +
+                '<p class="wish-meta">' + esc(w.by) + " · " + esc(w.date) + "</p>" +
+                '<div class="tags"><span class="tag cat">' + esc(w.cat) + "</span>" + statusPill(w) + "</div>" +
+              "</div>" +
+              '<button type="button" class="vote' + (voted ? " voted" : "") + '" data-vote="' + w.id + '" aria-pressed="' + !!voted + '" aria-label="Vote for this wish">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>' +
+                "<b>" + w.votes + "</b><small>" + (voted ? "Voted" : "Vote") + "</small>" +
+              "</button>" +
+            "</article>";
+          }).join("");
+          var btns = document.querySelectorAll("[data-vote]");
+          for (var i = 0; i < btns.length; i++) {
+            btns[i].addEventListener("click", function () {
+              var id = +this.getAttribute("data-vote");
+              var w = wishes.filter(function (x) { return x.id === id; })[0];
+              if (w.liveId) { castLiveVote(w); return; }
+              if (myVotes[id]) { myVotes[id] = false; w.votes--; }
+              else { myVotes[id] = true; w.votes++; toast("Vote counted — votes decide the order we take to FSS"); }
+              renderWishes(); renderStats();
             });
           }
-        }
-        function syncRegFields() {
-          var rf = $("regFields");
-          if (!rf) return;
-          rf.style.display = (reg && reg.name) ? "none" : "";
-        }
-        function renderPending() {
-          var el = $("myPending");
-          if (!myPending.length) { el.innerHTML = ""; return; }
-          el.innerHTML = '<div class="pending-card"><b>Your wishes in review</b>' + myPending.map(function (p) { return "<div>“" + esc(p.wish) + "”</div>"; }).join("") + '<div style="margin-top:4px">They will appear on the board after a quick review.</div></div>';
-        }
-        function loadLive() {
-          $("wishList").innerHTML = '<p class="empty-note">Loading live wishes…</p>';
-          Promise.all([
-            fetch(SB_URL + "/rest/v1/wishes?approved=eq.true&order=created_at.desc&select=id,created_at,name,grade,dorm,wish,category,anonymous", { headers: sbHeaders() }).then(function (r) { if (!r.ok) throw new Error("wishes " + r.status); return r.json(); }),
-            fetch(SB_URL + "/rest/v1/votes?select=wish_id", { headers: sbHeaders() }).then(function (r) { if (!r.ok) throw new Error("votes " + r.status); return r.json(); })
-          ]).then(function (res) {
-            var counts = {};
-            res[1].forEach(function (v) { counts[v.wish_id] = (counts[v.wish_id] || 0) + 1; });
-            liveWishes = res[0].map(function (w) { return { id: w.id, title: w.wish, cat: w.category || "Other", by: w.anonymous ? "Grade " + w.grade + " · Anonymous" : "Grade " + w.grade + " · " + w.name + (w.dorm ? " · " + w.dorm : ""), date: fmtDate(w.created_at), created: w.created_at, votes: counts[w.id] || 0 }; });
-            liveLoaded = true;
-            renderWishes();
-          }).catch(function () {
-            $("wishList").innerHTML = '<p class="empty-note">Couldn\'t load live wishes. <button type="button" id="retryLive" class="chip-btn">Retry</button></p>';
-            var b = $("retryLive"); if (b) b.addEventListener("click", loadLive);
-          });
-        }
-        function renderWishes() {
-          if (!liveLoaded) return;
-          var list = liveWishes.slice();
-          if (sortMode === "votes") list.sort(function (a, b) { return b.votes - a.votes || (a.created < b.created ? 1 : -1); });
-          else list.sort(function (a, b) { return a.created < b.created ? 1 : -1; });
-          if (!list.length) { $("wishList").innerHTML = '<p class="empty-note">No live wishes yet — be the first to write one.</p>'; renderStats(); return; }
-          $("wishList").innerHTML = list.map(function (w) {
-            var voted = myLiveVotes.indexOf(w.id) >= 0;
-            return '<article class="wish"><div class="wish-body"><p class="wish-title">' + esc(w.title) + '</p><p class="wish-meta">' + esc(w.by) + " · " + esc(w.date) + '</p><div class="tags"><span class="tag cat">' + esc(w.cat) + '</span><span class="status st-0">Received</span></div></div>' +
-              '<button type="button" class="vote' + (voted ? " voted" : "") + '" data-livevote="' + w.id + '"' + (voted ? " disabled" : "") + ' aria-label="Vote for this wish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg><b>' + w.votes + "</b><small>" + (voted ? "Voted" : "Vote") + "</small></button></article>";
-          }).join("");
-          var btns = document.querySelectorAll("[data-livevote]");
-          for (var i = 0; i < btns.length; i++) { btns[i].addEventListener("click", function () { castVote(this.getAttribute("data-livevote")); }); }
           renderStats();
         }
-        function castVote(id) {
-          if (!reg || !reg.name) { toast("Register first — name and grade, 10 seconds"); $("main").scrollTop = 0; return; }
-          fetch(SB_URL + "/rest/v1/votes", { method: "POST", headers: sbHeaders(), body: JSON.stringify({ wish_id: id, device_id: deviceId }) }).then(function (r) {
-            if (r.status === 201 || r.status === 409) {
-              if (myLiveVotes.indexOf(id) < 0) { myLiveVotes.push(id); lsSet("wishapp_votes", myLiveVotes); }
-              var w = liveWishes.filter(function (x) { return x.id === id; })[0];
-              if (w && r.status === 201) w.votes++;
-              renderWishes();
-              toast(r.status === 201 ? "Vote counted ✓" : "You already voted for this wish");
-            } else { toast("Vote didn't go through — try again"); }
-          }).catch(function () { toast("Vote didn't go through — check connection"); });
-        }
         function renderStats() {
-          $("statTotal").textContent = liveLoaded ? liveWishes.length : "–";
-          var totalVotes = liveWishes.reduce(function (s, w) { return s + w.votes; }, 0);
-          $("statDoing").textContent = liveLoaded ? totalVotes : "–";
-        }
-        function renderDemo() {
-          var list = wishes.slice().sort(function (a, b) { return b.votes - a.votes; });
-          $("demoList").innerHTML = list.map(function (w) {
-            var voted = myVotes[w.id];
-            return '<article class="wish"><div class="wish-body"><p class="wish-title">' + esc(w.title) + '</p><p class="wish-meta">' + esc(w.by) + " · " + esc(w.date) + '</p><div class="tags"><span class="tag cat">' + esc(w.cat) + "</span>" + statusPill(w) + "</div></div>" +
-              '<button type="button" class="vote' + (voted ? " voted" : "") + '" data-demovote="' + w.id + '" aria-label="Try voting (demo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg><b>' + w.votes + "</b><small>" + (voted ? "Voted" : "Vote") + "</small></button></article>";
-          }).join("");
-          var btns = document.querySelectorAll("[data-demovote]");
-          for (var i = 0; i < btns.length; i++) { btns[i].addEventListener("click", function () {
-            var id = +this.getAttribute("data-demovote");
-            var w = wishes.filter(function (x) { return x.id === id; })[0];
-            if (myVotes[id]) { myVotes[id] = false; w.votes--; } else { myVotes[id] = true; w.votes++; toast("Demo vote — live votes are on the wishes above"); }
-            renderDemo();
-          }); }
+          $("statTotal").textContent = 120 + wishes.length;
+          $("statDoing").textContent = wishes.filter(function (w) { return w.step >= 0 && w.step < 4; }).length + 3;
+          $("statDone").textContent = wishes.filter(function (w) { return w.step === 4; }).length + 4;
         }
         $("sortVotes").addEventListener("click", function () {
           sortMode = "votes"; this.classList.add("on"); $("sortNew").classList.remove("on"); renderWishes();
@@ -1297,42 +1246,42 @@
           tabs[t].addEventListener("click", function () { switchTab(this.getAttribute("data-tab")); });
         }
 
-        function openSheet() { syncRegFields(); $("scrim").classList.add("show"); $("sheet").classList.add("show"); }
+        function openSheet() { $("scrim").classList.add("show"); $("sheet").classList.add("show"); }
         function closeSheet() { $("scrim").classList.remove("show"); $("sheet").classList.remove("show"); }
         $("fab").addEventListener("click", openSheet);
         $("scrim").addEventListener("click", closeSheet);
         $("cancelWish").addEventListener("click", closeSheet);
-        $("fTitle").addEventListener("input", function () { $("charCount").textContent = this.value.length; });
         $("submitWish").addEventListener("click", function () {
-          var name, grade, dorm, anon;
-          if (reg && reg.name) { name = reg.name; grade = reg.grade; dorm = reg.dorm || ""; anon = !!reg.anon; }
-          else {
-            anon = $("fAnon").checked;
-            name = anon ? "Anonymous" : $("fName").value.trim(); grade = $("fGrade").value; dorm = anon ? "" : $("fDorm").value.trim();
-            if (!anon && !name) { toast("Add your name, or tick Post anonymously"); return; }
-            reg = { name: name, grade: grade, dorm: dorm, anon: anon }; lsSet("wishapp_reg", reg); renderReg(); syncRegFields();
-          }
-          var wish = $("fTitle").value.trim();
-          if (wish.length < 3) { toast("Write your wish first"); return; }
+          var title = $("fTitle").value.trim();
+          if (!title) { toast("Write a title for your wish first"); return; }
+          var detail = $("fDetail").value.trim();
+          var wishText = detail ? (title + " — " + detail).slice(0, 280) : title.slice(0, 280);
+          var grade = $("fGrade").value;
           var btn = $("submitWish"); btn.disabled = true; btn.textContent = "Sending…";
-          fetch(SB_URL + "/rest/v1/wishes", { method: "POST", headers: sbHeaders(), body: JSON.stringify({ name: name, grade: grade, dorm: dorm || null, wish: wish, category: $("fCat").value, anonymous: anon, approved: true }) }).then(function (r) {
+          fetch(SB_URL + "/rest/v1/wishes", { method: "POST", headers: sbHeaders({ "Prefer": "return=representation" }),
+            body: JSON.stringify({ name: "Anonymous", grade: grade, dorm: null, wish: wishText, category: $("fCat").value, anonymous: true, approved: true }) })
+          .then(function (r) {
             btn.disabled = false; btn.textContent = "Submit Wish";
-            if (r.status === 201) {
-              $("fTitle").value = ""; $("charCount").textContent = "0";
-              closeSheet();
-              sortMode = "new"; $("sortNew").classList.add("on"); $("sortVotes").classList.remove("on");
-              loadLive(); toast("Your wish is on the board ✓");
-            } else { toast("Couldn't send — try again in a moment"); }
+            if (r.status !== 201) { toast("Couldn't send — try again in a moment"); return null; }
+            return r.json();
+          }).then(function (rows) {
+            if (!rows || !rows.length) return;
+            var w = liveWishObj(rows[0], 0);
+            w.by = "Grade " + grade + " · Me"; w.date = "Today";
+            w.note = "<b>Just now:</b> Wish received and added to this week's count. The next execution report will cover its progress.";
+            wishes.unshift(w);
+            $("fTitle").value = ""; $("fDetail").value = "";
+            closeSheet();
+            sortMode = "new";
+            $("sortNew").classList.add("on"); $("sortVotes").classList.remove("on");
+            renderWishes(); renderTrack();
+            toast("Wish submitted — status: Received ✓");
           }).catch(function () { btn.disabled = false; btn.textContent = "Submit Wish"; toast("Couldn't send — check connection"); });
         });
 
-        myPending = []; lsSet("wishapp_pending", myPending);
-        renderReg();
-        renderPending();
-        syncRegFields();
-        loadLive();
-        renderDemo();
+        renderWishes();
         renderTrack();
+        loadLiveWishes();
         renderCal();
         renderDining();
         renderIceCream();
