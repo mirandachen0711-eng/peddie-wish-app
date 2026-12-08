@@ -475,6 +475,14 @@
       @media (prefers-reduced-motion: reduce) {
         .opt .bar, .sheet, .toast { transition: none; }
       }
+      .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+      .account-btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line, #d8e0ec); background: var(--card, #fff); color: inherit; border-radius: 999px; padding: 5px 12px 5px 5px; font-size: 13px; font-weight: 600; cursor: pointer; }
+      .account-btn .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--navy, #1d3a5f); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+      @media (prefers-color-scheme: dark) { .account-btn .avatar { background: var(--gold, #c9a227); color: #231a04; } }
+      .anon-row { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 10px 0 2px; cursor: pointer; }
+      .anon-row input { width: 16px; height: 16px; }
+      .my-wish { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line, #d8e0ec); font-size: 13.5px; }
+      .my-wish b { white-space: nowrap; }
     </style>
   </head>
   <body>
@@ -612,7 +620,10 @@
 
         <!-- Connect -->
         <section class="panel" id="panel-connect">
-          <h2>Connect</h2>
+          <div class="panel-head">
+            <h2>Connect</h2>
+            <button type="button" class="account-btn" id="accountBtn" aria-label="Open account"><span class="avatar" id="accountAvatar">?</span><span id="accountLabel">Account</span></button>
+          </div>
           <p class="sub">Meet people beyond your own circle — an opt-in student directory, club matching, ride shares for breaks, and study buddies.</p>
           <div class="optin-note"><b>Opt-in only:</b> You're listed only if you opt in. Contact happens through <b>school email or Google Chat</b> — no private phone numbers are ever shown. <b>Demo profiles:</b> the students below are fictional sample entries so you can see how it works.</div>
 
@@ -675,6 +686,27 @@
         <textarea id="fDetail" placeholder="Why does this matter? How many people does it affect?"></textarea>
         <button class="btn" id="submitWish" type="button">Submit Wish</button>
         <button class="cancel" id="cancelWish" type="button">Cancel</button>
+      </div>
+
+      <div class="sheet" id="accountSheet" role="dialog" aria-label="Account">
+        <h3>Account</h3>
+        <p>Optional. With an account, your wishes post under your name and grade. Without one, they post anonymously.</p>
+        <label for="aName">Name</label>
+        <input id="aName" type="text" maxlength="40" placeholder="e.g. Alex Kim" autocomplete="name" />
+        <label for="aGrade">Grade</label>
+        <select id="aGrade">
+          <option value="9">Grade 9</option>
+          <option value="10">Grade 10</option>
+          <option value="11">Grade 11</option>
+          <option value="12">Grade 12</option>
+        </select>
+        <label for="aDorm">Dorm (optional)</label>
+        <input id="aDorm" type="text" maxlength="40" placeholder="e.g. Masters North" />
+        <label class="anon-row"><input type="checkbox" id="aAnon" /> Post wishes anonymously</label>
+        <button class="btn" id="saveAccount" type="button">Save Account</button>
+        <div id="myWishesBox"></div>
+        <button class="cancel" id="clearAccount" type="button">Remove Account</button>
+        <button class="cancel" id="closeAccount" type="button">Close</button>
       </div>
 
       <div class="toast" id="toast"></div>
@@ -744,6 +776,35 @@
         var deviceId = lsGet("wishapp_device", null);
         if (!deviceId) { deviceId = "d-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10); lsSet("wishapp_device", deviceId); }
         var myLiveVotes = lsGet("wishapp_votes", []);
+        var account = lsGet("wishapp_account", null);
+        var myWishes = lsGet("wishapp_mywishes", []);
+        function renderAccountBtn() {
+          var av = $("accountAvatar"), lb = $("accountLabel");
+          if (!av) return;
+          if (account && account.name) { av.textContent = account.name.trim().charAt(0).toUpperCase(); lb.textContent = account.name.trim().split(" ")[0]; }
+          else { av.textContent = "?"; lb.textContent = "Account"; }
+        }
+        function renderMyWishes() {
+          var box = $("myWishesBox");
+          if (!myWishes.length) { box.innerHTML = '<div class="section-label">My Wishes</div><p class="sub">No wishes yet — tap “Write My Wish” on the Wishes tab.</p>'; return; }
+          box.innerHTML = '<div class="section-label">My Wishes</div>' + myWishes.map(function (m) {
+            return '<div class="my-wish"><span>' + esc(m.wish) + '</span><b data-mywish-votes="' + m.id + '">–</b></div>';
+          }).join("");
+          fetch(SB_URL + "/rest/v1/votes?select=wish_id", { headers: sbHeaders() }).then(function (r) { return r.json(); }).then(function (votes) {
+            var counts = {};
+            votes.forEach(function (v) { counts[v.wish_id] = (counts[v.wish_id] || 0) + 1; });
+            myWishes.forEach(function (m) {
+              var el = box.querySelector('[data-mywish-votes="' + m.id + '"]');
+              if (el) el.textContent = (counts[m.id] || 0) + " votes";
+            });
+          }).catch(function () {});
+        }
+        function openAccount() {
+          if (account) { $("aName").value = account.name || ""; $("aGrade").value = account.grade || "9"; $("aDorm").value = account.dorm || ""; $("aAnon").checked = !!account.anon; }
+          renderMyWishes();
+          $("scrim").classList.add("show"); $("accountSheet").classList.add("show");
+        }
+        function closeAccountSheet() { $("scrim").classList.remove("show"); $("accountSheet").classList.remove("show"); }
         function sbHeaders(extra) { var h = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" }; if (extra) for (var k in extra) h[k] = extra[k]; return h; }
         function fmtDate(iso) { var d = new Date(iso); var m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return m[d.getMonth()] + " " + d.getDate(); }
         function liveWishObj(w, voteCount) {
@@ -1246,20 +1307,38 @@
           tabs[t].addEventListener("click", function () { switchTab(this.getAttribute("data-tab")); });
         }
 
-        function openSheet() { $("scrim").classList.add("show"); $("sheet").classList.add("show"); }
+        function openSheet() { if (account && account.grade) $("fGrade").value = account.grade; $("scrim").classList.add("show"); $("sheet").classList.add("show"); }
         function closeSheet() { $("scrim").classList.remove("show"); $("sheet").classList.remove("show"); }
         $("fab").addEventListener("click", openSheet);
-        $("scrim").addEventListener("click", closeSheet);
+        $("scrim").addEventListener("click", function () { closeSheet(); closeAccountSheet(); });
+        $("accountBtn").addEventListener("click", openAccount);
+        $("closeAccount").addEventListener("click", closeAccountSheet);
+        $("saveAccount").addEventListener("click", function () {
+          var name = $("aName").value.trim();
+          if (!name) { toast("Add your name, or close to stay anonymous"); return; }
+          account = { name: name, grade: $("aGrade").value, dorm: $("aDorm").value.trim(), anon: $("aAnon").checked };
+          lsSet("wishapp_account", account);
+          renderAccountBtn();
+          toast("Account saved ✓");
+          closeAccountSheet();
+        });
+        $("clearAccount").addEventListener("click", function () {
+          account = null; lsSet("wishapp_account", null);
+          $("aName").value = ""; $("aDorm").value = ""; $("aAnon").checked = false;
+          renderAccountBtn();
+          toast("Account removed — wishes post anonymously");
+        });
         $("cancelWish").addEventListener("click", closeSheet);
         $("submitWish").addEventListener("click", function () {
           var title = $("fTitle").value.trim();
           if (!title) { toast("Write a title for your wish first"); return; }
           var detail = $("fDetail").value.trim();
           var wishText = detail ? (title + " — " + detail).slice(0, 280) : title.slice(0, 280);
-          var grade = $("fGrade").value;
+          var useAccount = account && account.name && !account.anon;
+          var grade = useAccount ? account.grade : $("fGrade").value;
           var btn = $("submitWish"); btn.disabled = true; btn.textContent = "Sending…";
           fetch(SB_URL + "/rest/v1/wishes", { method: "POST", headers: sbHeaders({ "Prefer": "return=representation" }),
-            body: JSON.stringify({ name: "Anonymous", grade: grade, dorm: null, wish: wishText, category: $("fCat").value, anonymous: true, approved: true }) })
+            body: JSON.stringify({ name: useAccount ? account.name : "Anonymous", grade: grade, dorm: useAccount ? (account.dorm || null) : null, wish: wishText, category: $("fCat").value, anonymous: !useAccount, approved: true }) })
           .then(function (r) {
             btn.disabled = false; btn.textContent = "Submit Wish";
             if (r.status !== 201) { toast("Couldn't send — try again in a moment"); return null; }
@@ -1267,6 +1346,7 @@
           }).then(function (rows) {
             if (!rows || !rows.length) return;
             var w = liveWishObj(rows[0], 0);
+            myWishes.unshift({ id: rows[0].id, wish: wishText }); lsSet("wishapp_mywishes", myWishes);
             w.by = "Grade " + grade + " · Me"; w.date = "Today";
             w.note = "<b>Just now:</b> Wish received and added to this week's count. The next execution report will cover its progress.";
             wishes.unshift(w);
@@ -1279,6 +1359,7 @@
           }).catch(function () { btn.disabled = false; btn.textContent = "Submit Wish"; toast("Couldn't send — check connection"); });
         });
 
+        renderAccountBtn();
         renderWishes();
         renderTrack();
         loadLiveWishes();
