@@ -297,37 +297,6 @@
       .result-line { font-size: 12.5px; color: var(--ink-soft); line-height: 1.6; margin: 4px 0 0; }
       .result-line b { color: var(--ink); }
 
-      /* Ice Cream Bar */
-      .wish-banner {
-        background: var(--pink-soft);
-        border-radius: 12px;
-        padding: 10px 12px;
-        font-size: 12.5px; line-height: 1.6; color: var(--ink-soft);
-        margin-bottom: 12px;
-      }
-      .wish-banner b { color: var(--ink); }
-      .wish-banner .wb-tag {
-        display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
-        background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; margin-bottom: 6px; color: var(--ink);
-      }
-      .spot {
-        display: flex; gap: 12px; align-items: flex-start;
-        border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px;
-        background: var(--surface-2);
-      }
-      .spot-icon {
-        width: 38px; height: 38px; border-radius: 10px; flex: none;
-        background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px;
-      }
-      .spot b { font-size: 13.5px; display: block; }
-      .spot small { font-size: 11.5px; color: var(--ink-soft); line-height: 1.55; display: block; margin-top: 2px; }
-      .day-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
-      .day-pills span {
-        font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
-        background: var(--surface); border: 1px solid var(--line); color: var(--ink-soft);
-      }
-      .day-pills span.on { background: var(--navy); border-color: var(--navy); color: #fff; }
-      @media (prefers-color-scheme: dark) { .day-pills span.on { background: var(--gold); border-color: var(--gold); color: #231a04; } }
 
       .person { display: flex; gap: 12px; align-items: center; padding: 12px 14px; }
       .avatar {
@@ -524,7 +493,7 @@
           <p class="sub">See where every wish stands — anyone can check, anytime. If something can't be done, it's labeled “Can't do — here's why,” so no wish quietly disappears.</p>
           <div class="report">
             <h3>Execution Report · Issue #1</h3>
-            <p>This month we received <span class="gold">10 new wishes</span>. The top wish — “No assessment clashes” — is Agenda Item #1 for FSS. The Ice Cream Bar expansion is in pilot. Next report: before the end of term.</p>
+            <p>This month we received <span class="gold">9 new wishes</span>. The top wish — “No assessment clashes” — is Agenda Item #1 for FSS. Next report: before the end of term.</p>
           </div>
           <div id="trackList"></div>
         </section>
@@ -558,52 +527,6 @@
             <p class="result-line">Winner: <b>Teriyaki Chicken Rice</b> (214 votes, 38%) — confirmed on this Friday's menu, with a small portion also served at The Grille.</p>
           </div>
 
-          <div class="poll-card" id="iceCreamCard">
-            <h3>🍦 Ice Cream Bar</h3>
-            <p class="deadline">Now serving · Expanded schedule in pilot through the end of term</p>
-            <div class="wish-banner">
-              <span class="wb-tag">Wish in Action</span><br />
-              <b>“More ice cream bar days”</b> — 147 votes, one of this term's top dining wishes. You decided it, we took it to Dining Services, and the expanded schedule below is the result. Track it anytime on the Tracker page.
-            </div>
-
-            <div class="spot">
-              <div class="spot-icon" aria-hidden="true">🍦</div>
-              <div style="flex:1; min-width:0;">
-                <b>Dining Hall — Dessert Station</b>
-                <small>Lunch &amp; dinner · Self-serve bar with rotating toppings, sprinkles, and sauces. Dairy-free sorbet always available.</small>
-                <div class="day-pills" aria-label="Dining Hall serving days">
-                  <span>Mon</span><span class="on">Tue</span><span>Wed</span><span class="on">Thu</span><span>Fri</span><span class="on">Sat</span><span>Sun</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="spot">
-              <div class="spot-icon" aria-hidden="true">🍨</div>
-              <div style="flex:1; min-width:0;">
-                <b>The Grille — Evening Study Break</b>
-                <small>7:30–9:30 PM · Scoops and sundae cups during evening study hall. Perfect for a break between homework blocks.</small>
-                <div class="day-pills" aria-label="The Grille serving days">
-                  <span>Mon</span><span>Tue</span><span class="on">Wed</span><span>Thu</span><span class="on">Fri</span><span>Sat</span><span>Sun</span>
-                </div>
-              </div>
-            </div>
-
-            <p class="result-line" style="margin-top:10px;">Want a third location or a Sunday brunch bar? Vote below — the winner goes to Dining Services next week.</p>
-          </div>
-
-          <div class="poll-card">
-            <h3>Vote: Next Ice Cream Flavor</h3>
-            <p class="deadline">Closes Sun 9:00 PM · Winning flavor is featured the following week at both locations</p>
-            <div id="flavorOpts"></div>
-            <p class="result-line" id="flavorTotal"></p>
-          </div>
-
-          <div class="poll-card">
-            <h3>Vote: Add a Third Serving Spot?</h3>
-            <p class="deadline">Closes Sun 9:00 PM · Top choice will be proposed as a 2-week pilot</p>
-            <div id="spotOpts"></div>
-            <p class="result-line" id="spotTotal"></p>
-          </div>
         </section>
 
         <!-- Q&A -->
@@ -759,8 +682,6 @@
             note: "<b>Dec 5 update:</b> Compiled this term's clash data for the whole grade — including the Dec 9 triple-header — and submitted it as Agenda Item #1 to FSS for discussion at the next meeting." },
           { id: 2, title: "No regular homework the night before a major assessment", cat: "Homework & Exams", by: "Grade 9 · Anonymous", date: "Dec 2", votes: 164, step: 2,
             note: "<b>Dec 5 update:</b> Combined with the “No assessment clashes” wish into a single proposal, now submitted to FSS." },
-          { id: 10, title: "More Ice Cream Bar days at lunch and dinner", cat: "Dining", by: "Grade 9 · Boarder", date: "Nov 27", votes: 147, step: 3,
-            note: "<b>Dec 4 update:</b> In pilot — Dining Hall now serves Tue / Thu / Sat and The Grille serves Wed / Fri evenings. See the Ice Cream Bar section on the Dining page for the full schedule and flavor vote." },
           { id: 4, title: "One No Homework Night every month", cat: "Homework & Exams", by: "Grade 9 · Anonymous", date: "Nov 25", votes: 141, step: 1,
             note: "<b>Dec 3 update:</b> In discussion with Student Council. Early plan is to tie it to major event days — we're mapping this term's event calendar now." },
           { id: 5, title: "Create an upperclass Q&A board for courses and clubs", cat: "Activities & Clubs", by: "Grade 9 · Day Student", date: "Nov 24", votes: 118, step: 4,
@@ -856,21 +777,6 @@
           { name: "Vegetarian Mapo Tofu Set", votes: 74 }
         ];
         var myDish = -1;
-
-        var flavors = [
-          { name: "Cookies & Cream", votes: 154 },
-          { name: "Mint Chocolate Chip", votes: 132 },
-          { name: "Mango Sorbet", votes: 118 },
-          { name: "Matcha", votes: 89 }
-        ];
-        var myFlavor = -1;
-
-        var spots = [
-          { name: "Library Café — Sunday Brunch Bar", votes: 121 },
-          { name: "Dorm Commons — Friday Night Scoops", votes: 104 },
-          { name: "No third spot — add more toppings instead", votes: 67 }
-        ];
-        var mySpot = -1;
 
         var exams = {
           4:  [{ t: "English · Unit Quiz", s: "English · 9:00 AM", k: "Quiz" }],
@@ -1039,44 +945,6 @@
               myDish = idx; dining[idx].votes++;
               renderDining();
               toast("Voted for “" + dining[idx].name + "” — change it anytime before Wed 8:00 PM");
-            });
-          }
-        }
-
-        function renderIceCream() {
-          makePoll(flavors, myFlavor, "flavorOpts", "flavorTotal", "data-flavor", function (total) {
-            return "<b>" + total + "</b> votes so far · Winner is featured next week at the Dining Hall and The Grille.";
-          });
-          var fb = document.querySelectorAll("[data-flavor]");
-          for (var i = 0; i < fb.length; i++) {
-            fb[i].addEventListener("click", function () {
-              var idx = +this.getAttribute("data-flavor");
-              if (myFlavor === idx) return;
-              if (myFlavor >= 0) flavors[myFlavor].votes--;
-              myFlavor = idx; flavors[idx].votes++;
-              renderIceCream();
-              toast("Voted for “" + flavors[idx].name + "” — thanks for deciding with us!");
-            });
-          }
-          // re-render spot poll separately to keep listeners fresh without recursion loop
-          var total2 = spots.reduce(function (s, o) { return s + o.votes; }, 0);
-          $("spotOpts").innerHTML = spots.map(function (o, i) {
-            var pct = total2 ? Math.round(o.votes / total2 * 100) : 0;
-            return '<button type="button" class="opt' + (mySpot === i ? " picked" : "") + '" data-spot="' + i + '">' +
-              '<span class="bar" style="width:' + pct + '%"></span>' +
-              '<span class="row"><span>' + esc(o.name) + (mySpot === i ? " ✓" : "") + "</span><span>" + o.votes + " votes · " + pct + "%</span></span>" +
-              "</button>";
-          }).join("");
-          $("spotTotal").innerHTML = "<b>" + total2 + "</b> votes so far · You decide. We execute. Everyone sees the result here.";
-          var sb = document.querySelectorAll("[data-spot]");
-          for (var j = 0; j < sb.length; j++) {
-            sb[j].addEventListener("click", function () {
-              var idx2 = +this.getAttribute("data-spot");
-              if (mySpot === idx2) return;
-              if (mySpot >= 0) spots[mySpot].votes--;
-              mySpot = idx2; spots[idx2].votes++;
-              renderIceCream();
-              toast("Voted — the top spot goes to Dining Services next week");
             });
           }
         }
@@ -1407,7 +1275,6 @@
         loadLiveWishes();
         renderCal();
         renderDining();
-        renderIceCream();
         renderQA();
         renderDirChips();
         renderDirectory();
